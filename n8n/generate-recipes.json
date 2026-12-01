@@ -13,7 +13,7 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.2,
       "position": [
-        -240,
+        -384,
         0
       ],
       "id": "a721e77e-9577-471e-8f85-6f04fc8faa43",
@@ -28,7 +28,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        176,
+        -16,
         0
       ],
       "id": "908d7c8c-50f2-4e63-a2af-3a6eb0f8474e",
@@ -63,7 +63,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        368,
+        144,
         0
       ],
       "id": "1226e682-c014-426a-a288-63d1abb36537",
@@ -81,8 +81,8 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        528,
-        240
+        336,
+        272
       ],
       "id": "2423cd16-2044-4670-9f83-88f995250f99",
       "name": "Reject invalid input",
@@ -95,11 +95,12 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1264,
+        1488,
         -96
       ],
       "id": "e9380e30-e3be-40a5-8b6a-e0a439ff8d87",
       "name": "Parse and check Gemini output",
+      "onError": "continueErrorOutput",
       "notes": "Parses the JSON and checks recipe count, ingredient usage (70 percent), extra ingredients (max 3) and required fields."
     },
     {
@@ -109,7 +110,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1488,
+        1936,
         -96
       ],
       "id": "461dc8f8-18c2-4c4f-87f7-2b5952d309f6",
@@ -124,7 +125,7 @@
       "type": "n8n-nodes-base.supabase",
       "typeVersion": 1,
       "position": [
-        1712,
+        2160,
         -96
       ],
       "id": "00849946-6b7d-4752-a31d-edf42acec239",
@@ -135,6 +136,7 @@
           "name": "Supabase account"
         }
       },
+      "onError": "continueErrorOutput",
       "notes": "Saves the 3 recipes in the Supabase table recipes."
     },
     {
@@ -159,19 +161,20 @@
       "type": "@n8n/n8n-nodes-langchain.googleGemini",
       "typeVersion": 1.2,
       "position": [
-        896,
+        1120,
         -96
       ],
       "id": "f011987f-cc87-48c5-b591-1eb6d6dab0fe",
       "name": "Generate 3 recipes with Gemini",
       "retryOnFail": true,
-      "waitBetweenTries": 2000,
+      "waitBetweenTries": 3,
       "credentials": {
         "googlePalmApi": {
           "id": "PES3T4XObWw2sWtt",
           "name": "Google Gemini(PaLM) Api account"
         }
       },
+      "onError": "continueErrorOutput",
       "notes": "Asks Gemini for 3 different recipes as JSON, based on ingredients and preferences. Retries on temporary errors."
     },
     {
@@ -183,7 +186,7 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        1936,
+        2608,
         -96
       ],
       "id": "8ae662d7-92f9-493e-8e6d-fc8b0406d43f",
@@ -198,7 +201,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -32,
+        -176,
         0
       ],
       "id": "63750581-1379-45af-a428-1715313c24e9",
@@ -233,7 +236,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        704,
+        928,
         -80
       ],
       "id": "5e3080a6-7dfd-4043-9d0e-9664effb0b58",
@@ -251,7 +254,7 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        928,
+        1088,
         112
       ],
       "id": "c6cce021-fe26-4c84-9933-90645f5ce0a4",
@@ -272,8 +275,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        560,
-        -48
+        720,
+        -80
       ],
       "id": "d28592ab-b1da-4476-a6cc-4517b914e651",
       "name": "Consume quota",
@@ -284,6 +287,221 @@
         }
       },
       "notes": "Checks and increases the daily quota per IP (3) and system wide (12) in one atomic step."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://itxkrlannxehrnbryosd.supabase.co/rest/v1/rpc/consume_rate",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"p_ip\": \"{{ $('Extract client IP').first().json.client_ip }}\",\n  \"p_ip_limit\": 5,\n  \"p_total_limit\": 10\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        336,
+        -32
+      ],
+      "id": "76774586-7a55-4516-a1c8-8494531f0942",
+      "name": "Check rate limit",
+      "credentials": {
+        "supabaseApi": {
+          "id": "Q1irvftVe6VXzLSh",
+          "name": "Supabase account"
+        }
+      },
+      "notes": "Throttles requests per minute per IP (5) and system wide (10) as a cost airbag."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "faa68947-3367-4d94-b9fa-db13386c4875",
+              "leftValue": "={{ $json.allowed }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        496,
+        -32
+      ],
+      "id": "50209e23-1922-4ab3-856d-5f286fc02b43",
+      "name": "Is rate ok?",
+      "notes": "Passes requests within the per-minute limit and blocks the rest with 429."
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: 'rate_limit', reason: $json.reason }) }}",
+        "options": {
+          "responseCode": 429
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        688,
+        128
+      ],
+      "id": "70db12b1-7d4e-4c0b-8ecc-dc3cb088b25e",
+      "name": "Reject rate limited",
+      "notes": "Returns HTTP 429 with reason ip or total when too many requests arrive per minute."
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: 'ai_unavailable' }) }}",
+        "options": {
+          "responseCode": 502
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1584,
+        256
+      ],
+      "id": "02d2d51d-c1eb-4d28-819f-8e150404ffc9",
+      "name": "Reject AI unavailable",
+      "notes": "Returns HTTP 502 when Gemini fails after all retries, so Angular can show an error message."
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: 'ai_invalid' }) }}",
+        "options": {
+          "responseCode": 502
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1936,
+        80
+      ],
+      "id": "bf26db8d-9ba2-4b7a-94fd-ac944ff60750",
+      "name": "Reject invalid AI answer",
+      "notes": "Returns an error response so Angular does not wait forever."
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: 'save_failed' }) }}",
+        "options": {
+          "responseCode": 500
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2512,
+        128
+      ],
+      "id": "a436e034-6ed1-4bb9-baf4-cb45f320a277",
+      "name": "Reject save failed",
+      "notes": "Returns an error response so Angular does not wait forever."
+    },
+    {
+      "parameters": {
+        "fromEmail": "kevin.eberheim@gmail.com",
+        "toEmail": "kevin.eberheim@gmail.com",
+        "subject": "Code a Cuisine: AI unavailable",
+        "emailFormat": "text",
+        "text": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1392,
+        96
+      ],
+      "id": "6b6318bd-4171-4b81-9264-bd12fc135b09",
+      "name": "Mail AI unavailable",
+      "webhookId": "f48ff4e3-0be4-40b6-a9b7-d2474a184e80",
+      "credentials": {
+        "smtp": {
+          "id": "6cZfHpOpPKYk7twD",
+          "name": "SMTP account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "notes": "Sends a mail when Gemini fails after all retries."
+    },
+    {
+      "parameters": {
+        "fromEmail": "kevin.eberheim@gmail.com",
+        "toEmail": "kevin.eberheim@gmail.com",
+        "subject": "Code a Cuisine: invalid AI answer",
+        "emailFormat": "text",
+        "text": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1696,
+        48
+      ],
+      "id": "4aa0fbc3-a0c5-44c3-b2af-309146a7ec07",
+      "name": "Mail invalid AI answer",
+      "webhookId": "f4b06144-63c2-4e10-b8dd-c48e6c887f21",
+      "credentials": {
+        "smtp": {
+          "id": "6cZfHpOpPKYk7twD",
+          "name": "SMTP account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "notes": "Sends a mail when the Gemini answer fails parsing or checks."
+    },
+    {
+      "parameters": {
+        "fromEmail": "kevin.eberheim@gmail.com",
+        "toEmail": "kevin.eberheim@gmail.com",
+        "subject": "Code a Cuisine: save failed",
+        "emailFormat": "text",
+        "text": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2320,
+        64
+      ],
+      "id": "0d639775-b196-4c3e-a6b9-62a168f26b35",
+      "name": "Mail save failed",
+      "webhookId": "5da116ad-9e67-465a-b077-ab0e7292afb6",
+      "credentials": {
+        "smtp": {
+          "id": "6cZfHpOpPKYk7twD",
+          "name": "SMTP account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "notes": "Sends a mail when saving recipes to Supabase fails."
     }
   ],
   "pinData": {},
@@ -314,7 +532,7 @@
       "main": [
         [
           {
-            "node": "Consume quota",
+            "node": "Check rate limit",
             "type": "main",
             "index": 0
           }
@@ -333,6 +551,13 @@
         [
           {
             "node": "Prepare database rows",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mail invalid AI answer",
             "type": "main",
             "index": 0
           }
@@ -358,6 +583,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Mail save failed",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -366,6 +598,13 @@
         [
           {
             "node": "Parse and check Gemini output",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mail AI unavailable",
             "type": "main",
             "index": 0
           }
@@ -416,14 +655,80 @@
           }
         ]
       ]
+    },
+    "Check rate limit": {
+      "main": [
+        [
+          {
+            "node": "Is rate ok?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is rate ok?": {
+      "main": [
+        [
+          {
+            "node": "Consume quota",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject rate limited",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mail AI unavailable": {
+      "main": [
+        [
+          {
+            "node": "Reject AI unavailable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mail invalid AI answer": {
+      "main": [
+        [
+          {
+            "node": "Reject invalid AI answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mail save failed": {
+      "main": [
+        [
+          {
+            "node": "Reject save failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
   "settings": {
     "executionOrder": "v1",
-    "binaryMode": "separate"
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "zfgEhjlV0Y1YKHuT",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
   },
-  "versionId": "073dece7-e211-4d13-81c3-f32fbfc55336",
+  "versionId": "4fc271d4-ad25-4832-a17e-2433451cd5f7",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "32a728ff74b1ad7d0269d65cce568827b1140956b4ee1ee71d38adddf86c34db"

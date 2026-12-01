@@ -1,0 +1,70 @@
+{
+  "name": "Code a Cuisine - Error notification",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "f0eb4d9c-93c8-44f1-aa89-982768b0cf0c",
+      "name": "Receive workflow error",
+      "notes": "Starts when the recipe workflow fails unexpectedly."
+    },
+    {
+      "parameters": {
+        "fromEmail": "kevin.eberheim@gmail.com",
+        "toEmail": "kevin.eberheim@gmail.com",
+        "subject": "=Code a Cuisine error in {{ $json.workflow.name }}",
+        "emailFormat": "text",
+        "text": "=Workflow: {{ $json.workflow.name }}\nFailed node: {{ $json.execution.lastNodeExecuted }}\nError: {{ $json.execution.error.message }}\nExecution: {{ $json.execution.url }}\nTime: {{ $now.toISO() }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "9b18d2ba-a516-4a61-b4d3-6dd23a1721ce",
+      "name": "Send error mail",
+      "webhookId": "be6e0a70-abfd-41cb-9c93-d9178a8de4ca",
+      "credentials": {
+        "smtp": {
+          "id": "6cZfHpOpPKYk7twD",
+          "name": "SMTP account"
+        }
+      },
+      "notes": "Sends one mail per failed execution with workflow, node and error message."
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Receive workflow error": {
+      "main": [
+        [
+          {
+            "node": "Send error mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "150b0393-376c-456f-bb57-e3ed5e432475",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "32a728ff74b1ad7d0269d65cce568827b1140956b4ee1ee71d38adddf86c34db"
+  },
+  "nodeGroups": [],
+  "id": "zfgEhjlV0Y1YKHuT",
+  "tags": []
+}
