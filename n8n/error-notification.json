@@ -15,8 +15,8 @@
     },
     {
       "parameters": {
-        "fromEmail": "kevin.eberheim@gmail.com",
-        "toEmail": "kevin.eberheim@gmail.com",
+        "fromEmail": "={{ $env.ERROR_MAIL }}",
+        "toEmail": "={{ $env.ERROR_MAIL }}",
         "subject": "=Code a Cuisine error in {{ $json.workflow.name }}",
         "emailFormat": "text",
         "text": "=Workflow: {{ $json.workflow.name }}\nFailed node: {{ $json.execution.lastNodeExecuted }}\nError: {{ $json.execution.error.message }}\nExecution: {{ $json.execution.url }}\nTime: {{ $now.toISO() }}",
@@ -59,7 +59,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "150b0393-376c-456f-bb57-e3ed5e432475",
+  "versionId": "daecf874-42a1-40f7-8474-b15a5b3fc447",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "32a728ff74b1ad7d0269d65cce568827b1140956b4ee1ee71d38adddf86c34db"

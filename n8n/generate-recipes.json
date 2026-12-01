@@ -167,7 +167,7 @@
       "id": "f011987f-cc87-48c5-b591-1eb6d6dab0fe",
       "name": "Generate 3 recipes with Gemini",
       "retryOnFail": true,
-      "waitBetweenTries": 3,
+      "waitBetweenTries": 3000,
       "credentials": {
         "googlePalmApi": {
           "id": "PES3T4XObWw2sWtt",
@@ -424,8 +424,8 @@
     },
     {
       "parameters": {
-        "fromEmail": "kevin.eberheim@gmail.com",
-        "toEmail": "kevin.eberheim@gmail.com",
+        "fromEmail": "={{ $env.ERROR_MAIL }}",
+        "toEmail": "={{ $env.ERROR_MAIL }}",
         "subject": "Code a Cuisine: AI unavailable",
         "emailFormat": "text",
         "text": "={{ JSON.stringify($json) }}",
@@ -451,8 +451,8 @@
     },
     {
       "parameters": {
-        "fromEmail": "kevin.eberheim@gmail.com",
-        "toEmail": "kevin.eberheim@gmail.com",
+        "fromEmail": "={{ $env.ERROR_MAIL }}",
+        "toEmail": "={{ $env.ERROR_MAIL }}",
         "subject": "Code a Cuisine: invalid AI answer",
         "emailFormat": "text",
         "text": "={{ JSON.stringify($json) }}",
@@ -478,8 +478,8 @@
     },
     {
       "parameters": {
-        "fromEmail": "kevin.eberheim@gmail.com",
-        "toEmail": "kevin.eberheim@gmail.com",
+        "fromEmail": "={{ $env.ERROR_MAIL }}",
+        "toEmail": "={{ $env.ERROR_MAIL }}",
         "subject": "Code a Cuisine: save failed",
         "emailFormat": "text",
         "text": "={{ JSON.stringify($json) }}",
@@ -728,7 +728,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "4fc271d4-ad25-4832-a17e-2433451cd5f7",
+  "versionId": "746aad95-e366-4bb2-b6fb-9f8350fc9e85",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "32a728ff74b1ad7d0269d65cce568827b1140956b4ee1ee71d38adddf86c34db"
