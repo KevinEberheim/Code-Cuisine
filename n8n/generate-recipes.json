@@ -143,9 +143,9 @@
       "parameters": {
         "modelId": {
           "__rl": true,
-          "value": "models/gemini-3.6-flash",
+          "value": "models/gemini-3.1-flash-lite",
           "mode": "list",
-          "cachedResultName": "Gemini 3.6 Flash"
+          "cachedResultName": "Gemini 3.1 Flash Lite"
         },
         "messages": {
           "values": [
@@ -719,7 +719,7 @@
       ]
     }
   },
-  "active": false,
+  "active": true,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
@@ -728,7 +728,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "746aad95-e366-4bb2-b6fb-9f8350fc9e85",
+  "versionId": "45a0cea2-bbbd-459c-93fc-a3ce0e8d666c",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "32a728ff74b1ad7d0269d65cce568827b1140956b4ee1ee71d38adddf86c34db"

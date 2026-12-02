@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Recipe, RecipeRow, toRecipe } from '../models/recipe';
 import { Supabase } from './supabase';
+import { RecipeDetail } from '../models/recipe-detail';
 
 /** Loads the generated recipes from Supabase. */
 @Injectable({ providedIn: 'root' })
@@ -20,5 +21,21 @@ export class RecipeResults {
       .order('created_at');
     if (error) throw error;
     return ((data ?? []) as RecipeRow[]).map(toRecipe);
+  }
+
+    /**
+   * Loads one complete recipe.
+   * @param id The recipe id.
+   * @returns The recipe, or null if it does not exist.
+   * @throws The Supabase error if the query fails, e.g. for an invalid id.
+   */
+  async loadOne(id: string): Promise<RecipeDetail | null> {
+    const { data, error } = await this.supabase.client
+      .from('recipes')
+      .select('*')
+      .eq('id', id)
+      .maybeSingle();
+    if (error) throw error;
+    return data as RecipeDetail | null;
   }
 }

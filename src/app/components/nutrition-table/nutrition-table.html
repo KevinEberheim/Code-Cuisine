@@ -1,0 +1,24 @@
+<section aria-labelledby="nutrition-title">
+  <h2 id="nutrition-title">Nutritional information</h2>
+  <div class="switch" role="group" aria-label="Show values">
+    <button type="button" [attr.aria-pressed]="mode() === 'per_portion'" (click)="mode.set('per_portion')">
+      Per portion
+    </button>
+    <button type="button" [attr.aria-pressed]="mode() === 'total'" (click)="mode.set('total')">
+      Total
+    </button>
+  </div>
+  <dl class="items">
+    @for (item of items(); track item.label) {
+      <div class="item">
+        <dt>{{ item.label }}</dt>
+        <dd>
+          {{ item.value }}
+          @if (item.percent !== null) {
+            <small>{{ item.percent }}%</small>
+          }
+        </dd>
+      </div>
+    }
+  </dl>
+</section>

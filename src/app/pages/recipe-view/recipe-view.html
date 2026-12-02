@@ -1,0 +1,104 @@
+<header class="top">
+  <app-logo variant="dark" />
+  <a class="back" [routerLink]="back().link">
+    <img src="img/arrow-left.png" alt="" />
+    {{ back().label }}
+  </a>
+</header>
+
+@if (recipe(); as r) {
+  <main>
+    <article class="recipe">
+      <header class="head">
+        <div class="title">
+          <p class="meta"><app-icon name="clock" [size]="20" />Cooking time: {{ r.cooking_time_min }}min</p>
+          <h1>{{ r.title }}</h1>
+          <p class="meta">
+            Cooking person: {{ r.portions }}
+            @for (chef of chefs(); track chef) {
+              <app-chef-badge [chef]="chef" />
+            }
+          </p>
+        </div>
+        <div class="facts">
+          <ul class="chips">
+            <li>{{ dietLabel() }}</li>
+            <li>{{ timeLabel() }}</li>
+            <li><app-icon name="heart" [size]="16" />{{ r.likes }}</li>
+          </ul>
+          <app-nutrition-table [nutrition]="r.nutrition" />
+        </div>
+      </header>
+
+      <section aria-labelledby="ingredients-title">
+        <div class="band">
+          <img class="deco left" src="img/deco-ingredients-left.png" alt="" />
+          <h2 id="ingredients-title">Ingredients</h2>
+          <img class="deco right" src="img/deco-ingredients-right.png" alt="" />
+        </div>
+        <div class="columns">
+          <div>
+            <h3>Your ingredients</h3>
+            <ul class="list">
+              @for (item of r.used_ingredients; track item.name) {
+                <li><span class="amount">{{ item | amountLabel }}</span>{{ item.name }}</li>
+              }
+            </ul>
+          </div>
+          <div>
+            <h3>Extra ingredients</h3>
+            <ul class="list">
+              @for (item of r.extra_ingredients; track item.name) {
+                <li><span class="amount">{{ item | amountLabel }}</span>{{ item.name }}</li>
+              }
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="directions-title">
+        <div class="band">
+          <img class="deco left" src="img/deco-directions-left.png" alt="" />
+          <h2 id="directions-title">Directions</h2>
+          <img class="deco right" src="img/deco-directions-right.png" alt="" />
+        </div>
+        <ol class="steps">
+          @for (step of r.steps; track step.order) {
+            <li class="step">
+              <div class="step-head">
+                <span class="num">{{ step.order }}.</span>
+                <h3>{{ step.title }}</h3>
+                <app-chef-badge [chef]="step.helper" />
+              </div>
+              <p>{{ step.text }}</p>
+            </li>
+          }
+        </ol>
+      </section>
+
+      <footer class="like">
+        <p>
+          <strong>Just finished this meal?</strong>
+          <small>Give it a heart, so that the others know this is delicious.</small>
+        </p>
+        <button class="heart" type="button" aria-label="Give this recipe a heart">
+          <app-icon name="heart" [size]="32" />
+        </button>
+      </footer>
+    </article>
+
+    <aside class="more">
+      <p>Find inspiration for your next culinary adventure!</p>
+      <a class="cookbook" routerLink="/cookbook">Cookbook</a>
+    </aside>
+
+    <a class="new" routerLink="/generate-recipe">
+      Generate new recipe
+      <img src="img/arrow.png" alt="" />
+    </a>
+  </main>
+}
+
+@if (notFound()) {
+  <app-popup [content]="notFoundContent" />
+}

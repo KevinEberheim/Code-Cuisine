@@ -27,7 +27,7 @@
         <p class="time">
           <app-icon name="clock" [size]="22" />Cooking time: {{ recipe.cookingTime }}min
         </p>
-        <a class="view" [routerLink]="['/recipe-view', recipe.id]">View</a>
+        <a class="view" [routerLink]="['/recipe-view', recipe.id]" [queryParams]="{ from: 'results' }">View</a>
       </article>
     }
   </section>

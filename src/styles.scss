@@ -19,6 +19,13 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'Mulish';
+  src: url('/fonts/Mulish-VariableFont_wght.ttf') format('truetype');
+  font-weight: 200 1000;
+  font-display: swap;
+}
+
 :root {
   --olive-green: #396039;
   --cremy: #faf0e6;
@@ -27,8 +34,13 @@
   --dark-green: #10310b;
   --olive-green-30: rgb(57, 96, 57, 30%);
   --olive-green-20: rgb(57, 96, 57, 20%);
-  --card-green: rgb(219 224 219);
-  --loader-green: rgb(196 208 196);
+  --olive-green-10: rgb(57, 96, 57, 10%);
+  --chef-1: rgb(215, 223, 215);
+  --chef-2: rgb(255, 217, 179);
+  --chef-3: rgb(207, 215, 0, 30%);
+  --chef-4: rgb(0, 128, 0, 40%);
+  --card-green: rgb(219, 224, 219);
+  --loader-green: rgb(196, 208, 196);
 }
 
 * {

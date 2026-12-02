@@ -5,6 +5,7 @@ import { Preferences } from './pages/preferences/preferences';
 import { Loading } from './pages/loading/loading';
 import { Results } from './pages/results/results';
 import { readyGuard } from './guards/ready-guard';
+import { RecipeView } from './pages/recipe-view/recipe-view';
 
 export const routes: Routes = [
     { path: '', component: Start },
@@ -12,5 +13,6 @@ export const routes: Routes = [
     { path: 'preferences', component: Preferences },
     { path: 'loading', component: Loading, canActivate: [readyGuard] },
     { path: 'results/:batchId', component: Results },
+    { path: 'recipe-view/:id', component: RecipeView },
     { path: '**', redirectTo: '' }
 ];

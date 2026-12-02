@@ -35,3 +35,13 @@ export const DIET_OPTIONS: Option<Diet>[] = [
   { value: 'keto', label: 'Keto' },
   { value: 'none', label: 'No preferences' },
 ];
+
+/**
+ * Finds the display label of an option.
+ * @param options All options of a group.
+ * @param value The value to look up.
+ * @returns The label, or undefined if not found.
+ */
+export function labelOf<T extends string>(options: Option<T>[], value?: T): string | undefined {
+  return options.find((option) => option.value === value)?.label;
+}
