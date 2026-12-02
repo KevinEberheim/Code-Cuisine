@@ -13,3 +13,7 @@
     </span>
   </h1>
 </main>
+
+@if (error(); as content) {
+  <app-popup [content]="content" />
+}

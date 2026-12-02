@@ -1,27 +1,50 @@
-import { Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Logo } from '../../components/logo/logo';
+import { Popup } from '../../components/popup/popup';
+import { popupFor } from '../../models/error-popups';
+import { GenerateError } from '../../models/generate';
+import { PopupContent } from '../../models/popup-content';
+import { RecipeGenerator } from '../../services/recipe-generator';
 
-const LOADING_MS = 8000;
+const MIN_DISPLAY_MS = 8000;
 
-/** Shows a loading animation and forwards to the results page. */
+/** Shows a loading animation while n8n generates the recipes. */
 @Component({
   selector: 'app-loading',
-  imports: [Logo],
+  imports: [Logo, Popup],
   templateUrl: './loading.html',
   styleUrl: './loading.scss',
 })
-export class Loading implements OnInit, OnDestroy {
+export class Loading implements OnInit {
   private readonly router = inject(Router);
-  private timer?: ReturnType<typeof setTimeout>;
+  private readonly generator = inject(RecipeGenerator);
+  readonly error = signal<PopupContent | null>(null);
 
-  /** Starts the timer that forwards to the results page. */
+  /** Starts the recipe generation as soon as the page opens. */
   ngOnInit(): void {
-    this.timer = setTimeout(() => this.router.navigateByUrl('/results'), LOADING_MS);
+    void this.generate();
   }
 
-  /** Clears the timer when the page is left early. */
-  ngOnDestroy(): void {
-    clearTimeout(this.timer);
+  /**
+ * Waits until the minimum display time has passed.
+ * @param startedAt Timestamp when the page started loading.
+ */
+  private async waitForMinimum(startedAt: number): Promise<void> {
+    const remaining = MIN_DISPLAY_MS - (Date.now() - startedAt);
+    if (remaining > 0) await new Promise((resolve) => setTimeout(resolve, remaining));
+  }
+
+  /** Requests the recipes and opens the results, or shows an error pop-up. */
+  private async generate(): Promise<void> {
+    const startedAt = Date.now();
+    try {
+      const batchId = await this.generator.generate();
+      await this.waitForMinimum(startedAt);
+      await this.router.navigate(['/results', batchId]);
+    } catch (error) {
+      await this.waitForMinimum(startedAt);
+      this.error.set(popupFor(error as GenerateError));
+    }
   }
 }

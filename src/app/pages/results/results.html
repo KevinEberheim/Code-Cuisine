@@ -37,3 +37,7 @@
     <img src="img/arrow.png" alt="" />
   </a>
 </main>
+
+@if (notFound()) {
+  <app-popup [content]="notFoundContent" />
+}

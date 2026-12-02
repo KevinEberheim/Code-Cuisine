@@ -1,0 +1,63 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  background: rgb(12 33 8 / 40%);
+}
+
+.popup {
+  position: relative;
+  width: min(490px, calc(100% - 32px));
+  padding: 56px;
+  border-radius: 30px;
+  background: var(--olive-green);
+  color: var(--cremy);
+  animation: move-in 400ms linear;
+}
+
+h2 {
+  margin: 0 0 24px;
+  font: 500 28px 'Quicksand', sans-serif;
+}
+
+p {
+  margin: 0 0 24px;
+  font: 500 18px 'Quicksand', sans-serif;
+}
+
+.close {
+  position: absolute;
+  top: 24px;
+  right: 32px;
+  border: none;
+  background: none;
+  color: var(--cremy);
+  font: 500 28px 'Quicksand', sans-serif;
+  cursor: pointer;
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 22px;
+  color: var(--cremy);
+  font: 500 20px 'Quicksand', sans-serif;
+  text-decoration: none;
+
+  img {
+    transition: transform 0.2s ease;
+  }
+
+  &:hover img {
+    transform: translateX(6px);
+  }
+}
+
+@keyframes move-in {
+  from {
+    transform: translateX(100vw);
+  }
+}
