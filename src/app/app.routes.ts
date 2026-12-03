@@ -8,11 +8,13 @@ import { readyGuard } from './guards/ready-guard';
 import { RecipeView } from './pages/recipe-view/recipe-view';
 import { Cookbook } from './pages/cookbook/cookbook';
 import { Category } from './pages/category/category';
+import { Impressum } from './pages/impressum/impressum';
 
 export const routes: Routes = [
     { path: '', component: Start },
     { path: 'generate-recipe', component: GenerateRecipe },
     { path: 'preferences', component: Preferences },
+    { path: 'impressum', component: Impressum },
     { path: 'cookbook', component: Cookbook },
     { path: 'cookbook/:cuisine', component: Category },
     { path: 'loading', component: Loading, canActivate: [readyGuard] },

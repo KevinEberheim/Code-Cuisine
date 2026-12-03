@@ -11,11 +11,12 @@ import { CUISINE_TILES, DIET_OPTIONS, labelOf, TIME_OPTIONS } from '../../models
 import { AmountLabelPipe } from '../../pipes/amount-label-pipe';
 import { RecipeResults } from '../../services/recipe-results';
 import { Likes } from '../../services/likes';
+import { Footer } from '../../components/footer/footer';
 
 /** Page showing one complete recipe. */
 @Component({
   selector: 'app-recipe-view',
-  imports: [RouterLink, Logo, Icon, Popup, ChefBadge, NutritionTable, AmountLabelPipe],
+  imports: [RouterLink, Logo, Icon, Popup, ChefBadge, NutritionTable, AmountLabelPipe, Footer],
   templateUrl: './recipe-view.html',
   styleUrl: './recipe-view.scss',
 })

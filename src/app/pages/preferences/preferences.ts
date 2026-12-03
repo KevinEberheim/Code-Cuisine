@@ -5,11 +5,12 @@ import { Logo } from '../../components/logo/logo';
 import { Stepper } from '../../components/stepper/stepper';
 import { CUISINE_OPTIONS, DIET_OPTIONS, TIME_OPTIONS } from '../../models/recipe-options';
 import { RecipePreferences } from '../../services/recipe-preferences';
+import { Footer } from '../../components/footer/footer';
 
 /** Page to choose portions, helpers, time, cuisine and diet. */
 @Component({
   selector: 'app-preferences',
-  imports: [RouterLink, Logo, Stepper, ChipGroup],
+  imports: [RouterLink, Logo, Stepper, ChipGroup, Footer],
   templateUrl: './preferences.html',
   styleUrl: './preferences.scss',
 })

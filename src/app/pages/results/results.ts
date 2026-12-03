@@ -7,11 +7,12 @@ import { PopupContent } from '../../models/popup-content';
 import { Recipe } from '../../models/recipe';
 import { CUISINE_OPTIONS, Option, TIME_OPTIONS } from '../../models/recipe-options';
 import { RecipeResults } from '../../services/recipe-results';
+import { Footer } from '../../components/footer/footer';
 
 /** Page showing the three generated recipe suggestions of one batch. */
 @Component({
   selector: 'app-results',
-  imports: [RouterLink, Logo, Icon, Popup],
+  imports: [RouterLink, Logo, Icon, Popup, Footer],
   templateUrl: './results.html',
   styleUrl: './results.scss',
 })

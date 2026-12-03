@@ -1,0 +1,52 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #fff;
+  color: var(--dark-green);
+}
+
+.top {
+  padding: 40px 0 0 64px;
+}
+
+.back {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 32px;
+  padding: 0;
+  border: none;
+  background: none;
+  font: 500 14px 'Quicksand', sans-serif;
+  color: var(--middle-green);
+  cursor: pointer;
+}
+
+main {
+  width: calc(100% - 48px);
+  max-width: 720px;
+  margin: 48px auto 0;
+  padding-bottom: 64px;
+}
+
+h1 {
+  margin: 0 0 40px;
+  font: 600 54px 'Quicksand', sans-serif;
+  color: var(--middle-green);
+}
+
+h2 {
+  margin: 0 0 12px;
+  font: 600 24px 'Quicksand', sans-serif;
+  color: var(--middle-green);
+}
+
+section {
+  margin-bottom: 32px;
+}
+
+p {
+  margin: 0;
+  font: 500 18px 'Quicksand', sans-serif;
+  line-height: 1.5;
+}

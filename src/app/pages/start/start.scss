@@ -97,3 +97,9 @@ footer {
         transform: translateX(6px);
     }
 }
+
+app-footer {
+  position: relative;
+  z-index: 1;
+  --footer-color: var(--cremy);
+}

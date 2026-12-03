@@ -9,13 +9,14 @@ import {
   CUISINE_TILES, Cuisine, DIET_OPTIONS, labelOf, TIME_OPTIONS,
 } from '../../models/recipe-options';
 import { RecipeResults } from '../../services/recipe-results';
+import { Footer } from '../../components/footer/footer';
 
 const PAGE_SIZE = 15;
 
 /** Lists all recipes of one cuisine with pagination. */
 @Component({
   selector: 'app-category',
-  imports: [RouterLink, Logo, Icon],
+  imports: [RouterLink, Logo, Icon, Footer],
   templateUrl: './category.html',
   styleUrl: './category.scss',
 })
