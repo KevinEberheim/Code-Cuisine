@@ -36,7 +36,7 @@ function textFor(error: GenerateError): string {
  * @returns Title, text and action of the pop-up.
  */
 export function popupFor(error: GenerateError): PopupContent {
-  if (error.code === 'validation') return INGREDIENTS_POPUP;
+    if (error.code === 'validation' || error.code === 'insufficient') return INGREDIENTS_POPUP;
   const action = { action: 'Go back to preferences', target: '/preferences' };
   return { title: 'Ups! Something went wrong...', text: textFor(error), ...action };
 }

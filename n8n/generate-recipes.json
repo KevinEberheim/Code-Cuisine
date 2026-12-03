@@ -90,7 +90,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const input = $('Validate input').first().json.data;\nconst out = $input.first().json;\nlet raw = out.content?.parts?.[0]?.text\n  ?? out.candidates?.[0]?.content?.parts?.[0]?.text\n  ?? out.text ?? out.output ?? out;\nif (typeof raw === 'string') raw = raw.replace(/```json|```/g, '').trim();\nconst parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;\nconst recipes = parsed.recipes;\n\nif (!Array.isArray(recipes) || recipes.length !== 3) throw new Error('Gemini did not return exactly 3 recipes');\n\nconst wanted = input.ingredients.map((i) => i.name.toLowerCase());\nconst need = Math.ceil(wanted.length * 0.7);\nrecipes.forEach((r, n) => {\n  const used = (r.used_ingredients ?? []).map((i) => String(i.name).toLowerCase());\n  const hits = wanted.filter((w) => used.some((u) => u.includes(w) || w.includes(u))).length;\n  if (hits < need) throw new Error(`Recipe ${n + 1} uses too few ingredients`);\n  if ((r.extra_ingredients ?? []).length > 3) throw new Error(`Recipe ${n + 1} has too many extras`);\n  if (!r.title || !Array.isArray(r.steps) || !r.nutrition) throw new Error(`Recipe ${n + 1} incomplete`);\n});\n\nreturn recipes.map((r) => ({ json: { ...r, request: input } }));"
+        "jsCode": "const input = $('Validate input').first().json.data;\nconst out = $input.first().json;\nlet raw = out.content?.parts?.[0]?.text\n  ?? out.candidates?.[0]?.content?.parts?.[0]?.text\n  ?? out.text ?? out.output ?? out;\nif (typeof raw === 'string') raw = raw.replace(/```json|```/g, '').trim();\nconst parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;\nconst recipes = parsed.recipes;\n\nif (!Array.isArray(recipes) || recipes.length !== 3) throw new Error('Gemini did not return exactly 3 recipes');\n\nconst wanted = input.ingredients.map((i) => i.name.toLowerCase());\nconst need = Math.ceil(wanted.length * 0.7);\nrecipes.forEach((r, n) => {\n  const used = (r.used_ingredients ?? []).map((i) => String(i.name).toLowerCase());\n  const hits = wanted.filter((w) => used.some((u) => u.includes(w) || w.includes(u))).length;\n  if (hits < need) throw new Error(`Recipe ${n + 1} uses too few ingredients`);\n  if ((r.extra_ingredients ?? []).length > 3) throw new Error(`Recipe ${n + 1} has too many extras`);\n  if (!r.title || !Array.isArray(r.steps) || !r.nutrition) throw new Error(`Recipe ${n + 1} incomplete`);\n});\n\nconst listed = input.ingredients.map((i) => ({ ...i, key: i.name.toLowerCase() }));\nconst fits = (u) => {\n  const name = String(u.name).toLowerCase();\n  const own = listed.find((l) => name.includes(l.key) || l.key.includes(name));\n  return !own || own.unit !== u.unit || u.amount <= own.amount * 1.05;\n};\nconst enough = recipes.every((r) => (r.used_ingredients ?? []).every(fits));\n\nreturn recipes.map((r) => ({ json: { ...r, request: input, enough } }));"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -111,7 +111,7 @@
       "typeVersion": 2,
       "position": [
         1936,
-        -96
+        -320
       ],
       "id": "461dc8f8-18c2-4c4f-87f7-2b5952d309f6",
       "name": "Prepare database rows",
@@ -125,8 +125,8 @@
       "type": "n8n-nodes-base.supabase",
       "typeVersion": 1,
       "position": [
-        2160,
-        -96
+        2192,
+        -256
       ],
       "id": "00849946-6b7d-4752-a31d-edf42acec239",
       "name": "Save recipes",
@@ -143,14 +143,14 @@
       "parameters": {
         "modelId": {
           "__rl": true,
-          "value": "models/gemini-3.1-flash-lite",
+          "value": "models/gemini-3.5-flash",
           "mode": "list",
-          "cachedResultName": "Gemini 3.1 Flash Lite"
+          "cachedResultName": "Gemini 3.5 Flash"
         },
         "messages": {
           "values": [
             {
-              "content": "=You are a cooking assistant. Create exactly 3 different recipes as JSON.\n\nAvailable ingredients (user input): {{ JSON.stringify($('Validate input').first().json.data.ingredients) }}\nPortions: {{ $('Validate input').first().json.data.portions }}\nCooking helpers: {{ $('Validate input').first().json.data.helpers }}\nTime category: {{ $('Validate input').first().json.data.time }} (quick = up to 20 min, medium = 20 to 45 min, complex = over 45 min)\nCuisine: {{ $('Validate input').first().json.data.cuisine }}\nDiet: {{ $('Validate input').first().json.data.diet }} (none = no restriction)\nLanguage of all texts: {{ $('Validate input').first().json.data.language }}\n\nRules:\n- Each recipe uses at least 70 percent of the available ingredients.\n- Each recipe has at most 3 extra ingredients (basic ones only), listed in extra_ingredients.\n- The 3 recipes differ in preparation method or flavor.\n- Respect the diet strictly. Do not use ingredients that violate it.\n- Never use more of an available ingredient than the user listed. Scale only extra ingredients to the portions.\n- Do not list salt, pepper or water as extra ingredients.\n- Units must be one of: piece, ml, gram.\n- Steps are chronological and beginner friendly. Use waiting times for other steps. Assign each step to a helper number from 1 to {{ $('Validate input').first().json.data.helpers }}. Steps that run at the same time list the other step orders in parallel_with.\n- Every helper gets at least one step, and the final steps may be shared.\n- The cooking time matches the time category.\n- Nutrition in kcal, protein_g, carbs_g, fat_g, per portion and for the whole recipe.\n- Titles are short and natural.\n\nReturn only JSON in this form, no text around it:\n{\"recipes\":[{\"title\":\"\",\"cooking_time_min\":0,\"used_ingredients\":[{\"name\":\"\",\"amount\":0,\"unit\":\"\"}],\"extra_ingredients\":[{\"name\":\"\",\"amount\":0,\"unit\":\"\"}],\"steps\":[{\"order\":1,\"title\":\"\",\"text\":\"\",\"helper\":1,\"parallel_with\":[]}],\"nutrition\":{\"per_portion\":{\"kcal\":0,\"protein_g\":0,\"carbs_g\":0,\"fat_g\":0},\"total\":{\"kcal\":0,\"protein_g\":0,\"carbs_g\":0,\"fat_g\":0}}}]}"
+              "content": "=You are a cooking assistant. Create exactly 3 different recipes as JSON.\n\nAvailable ingredients (user input): {{ JSON.stringify($('Validate input').first().json.data.ingredients) }}\nPortions: {{ $('Validate input').first().json.data.portions }}\nCooking helpers: {{ $('Validate input').first().json.data.helpers }}\nTime category: {{ $('Validate input').first().json.data.time }} (quick = up to 20 min, medium = 20 to 45 min, complex = over 45 min)\nCuisine: {{ $('Validate input').first().json.data.cuisine }}\nDiet: {{ $('Validate input').first().json.data.diet }} (none = no restriction)\nLanguage of all texts: {{ $('Validate input').first().json.data.language }}\n\nRules:\n- Each recipe uses at least 70 percent of the available ingredients.\n- Each recipe has at most 3 extra ingredients (basic ones only), listed in extra_ingredients.\n- The 3 recipes differ in preparation method or flavor.\n- Respect the diet strictly. Do not use ingredients that violate it.\n- Scale all amounts to the requested portions. Use as much of an available ingredient as the portions need, even if that is more than the user listed.\n- Keep the names of used_ingredients exactly as the user wrote them.\n- Do not list salt, pepper or water as extra ingredients.\n- Units must be one of: piece, ml, gram.\n- Steps are chronological and beginner friendly. Use waiting times for other steps. Assign each step to a helper number from 1 to {{ $('Validate input').first().json.data.helpers }}. Steps that run at the same time list the other step orders in parallel_with.\n- Every helper gets at least one step, and the final steps may be shared.\n- The cooking time matches the time category.\n- Nutrition in kcal, protein_g, carbs_g, fat_g, per portion and for the whole recipe.\n- Titles are short and natural.\n\nReturn only JSON in this form, no text around it:\n{\"recipes\":[{\"title\":\"\",\"cooking_time_min\":0,\"used_ingredients\":[{\"name\":\"\",\"amount\":0,\"unit\":\"\"}],\"extra_ingredients\":[{\"name\":\"\",\"amount\":0,\"unit\":\"\"}],\"steps\":[{\"order\":1,\"title\":\"\",\"text\":\"\",\"helper\":1,\"parallel_with\":[]}],\"nutrition\":{\"per_portion\":{\"kcal\":0,\"protein_g\":0,\"carbs_g\":0,\"fat_g\":0},\"total\":{\"kcal\":0,\"protein_g\":0,\"carbs_g\":0,\"fat_g\":0}}}]}"
             }
           ]
         },
@@ -186,8 +186,8 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        2608,
-        -96
+        2480,
+        -256
       ],
       "id": "8ae662d7-92f9-493e-8e6d-fc8b0406d43f",
       "name": "Return batch id",
@@ -415,8 +415,8 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        2512,
-        128
+        2560,
+        -48
       ],
       "id": "a436e034-6ed1-4bb9-baf4-cb45f320a277",
       "name": "Reject save failed",
@@ -488,8 +488,8 @@
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
       "position": [
-        2320,
-        64
+        2384,
+        -48
       ],
       "id": "0d639775-b196-4c3e-a6b9-62a168f26b35",
       "name": "Mail save failed",
@@ -502,6 +502,60 @@
       },
       "onError": "continueRegularOutput",
       "notes": "Sends a mail when saving recipes to Supabase fails."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "9d3143b5-9e44-4c15-8aa1-4ef21c6ecc3b",
+              "leftValue": "={{ $json.enough }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1712,
+        -256
+      ],
+      "id": "46f37690-ef83-4693-ad19-ad151ce4fed6",
+      "name": "Enough ingredients?",
+      "notes": "Checks that the amounts of the user are enough for the selected portions."
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: 'insufficient' }) }}",
+        "options": {
+          "responseCode": 422
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1936,
+        -112
+      ],
+      "id": "6a3d0675-c6fe-4fca-b485-465b0623b216",
+      "name": "Reject insufficient ingredients",
+      "executeOnce": true,
+      "notes": "Returns HTTP 422 when the ingredient amounts do not cover the selected portions."
     }
   ],
   "pinData": {},
@@ -550,7 +604,7 @@
       "main": [
         [
           {
-            "node": "Prepare database rows",
+            "node": "Enough ingredients?",
             "type": "main",
             "index": 0
           }
@@ -717,6 +771,24 @@
           }
         ]
       ]
+    },
+    "Enough ingredients?": {
+      "main": [
+        [
+          {
+            "node": "Prepare database rows",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject insufficient ingredients",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -728,7 +800,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "45a0cea2-bbbd-459c-93fc-a3ce0e8d666c",
+  "versionId": "5d725a13-811d-490e-a64c-5b11f3fdb68c",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "32a728ff74b1ad7d0269d65cce568827b1140956b4ee1ee71d38adddf86c34db"
