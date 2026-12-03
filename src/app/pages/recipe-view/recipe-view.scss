@@ -199,16 +199,23 @@ h1 {
 
 .heart {
   display: flex;
-  padding: 0;
+  padding: 12px;
   border: none;
+  border-radius: 12px;
   background: none;
-  color: var(--btn-text);
   cursor: pointer;
-  transition: transform 0.2s ease;
+  transition: background-color 0.2s ease;
 
   &:hover {
-    transform: scale(1.1);
+    background: rgb(215 223 215 / 60%);
   }
+}
+
+.like-error {
+  flex-basis: 100%;
+  margin: 0;
+  text-align: center;
+  font: 400 16px 'Mulish', sans-serif;
 }
 
 .more {
