@@ -1,0 +1,438 @@
+{
+  "name": "Code a Cuisine - Like recipe",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "like-recipe",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "http://localhost:4200"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "138cfd3e-9ab5-4033-b063-812c6285e908",
+      "name": "Receive like request",
+      "webhookId": "e1ae1cf7-b777-48d3-b64e-12f1e9c3584a",
+      "notes": "Entry point for like and unlike requests from Angular."
+    },
+    {
+      "parameters": {
+        "jsCode": "const headers = $input.first().json.headers ?? {};\nconst forwarded = String(headers['x-forwarded-for'] ?? '').split(',')[0].trim();\nconst ip = forwarded || String(headers['x-real-ip'] ?? '').trim() || 'unknown';\nconst valid = /^[0-9a-fA-F:.]{3,45}$/.test(ip);\nreturn [{ json: { ...$input.first().json, client_ip: valid ? ip : 'unknown' } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "6e80af6f-a650-4ef3-af86-330b6b8bcb31",
+      "name": "Extract client IP",
+      "notes": "Reads the client IP from proxy headers (IPv4 and IPv6) and validates the format."
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body ?? {};\nconst UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;\nconst errors = [];\nif (!UUID.test(String(body.id ?? ''))) errors.push('id invalid');\nif (typeof body.liked !== 'boolean') errors.push('liked must be boolean');\nconst data = { id: body.id, delta: body.liked ? 1 : -1 };\nreturn [{ json: { valid: errors.length === 0, errors, data } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "299bd816-e82e-45ef-8bc9-427b5de04b10",
+      "name": "Validate like input",
+      "notes": "Validates recipe id (UUID) and liked flag."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "d33c92f8-f0df-47e6-8d8e-4c7dc01c23eb",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        640,
+        0
+      ],
+      "id": "6638884d-837e-48a3-b88d-257750e5bba0",
+      "name": "Is like input valid?",
+      "notes": "Routes valid requests on and invalid ones to the 400 response."
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: 'validation', details: $json.errors }) }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        864,
+        128
+      ],
+      "id": "57e9017a-4a3f-45f8-97f7-8892d4d05cf5",
+      "name": "Reject invalid like",
+      "notes": "Returns HTTP 400 with the validation errors."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "94e51ef3-a6bc-4953-9975-4869a77f8b20",
+              "leftValue": "={{ $json.allowed }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1088,
+        -96
+      ],
+      "id": "791fab0e-84e7-4b36-ae5e-3578df3c520f",
+      "name": "Is like rate ok?",
+      "notes": "Passes requests within the limit and blocks the rest with 429."
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: 'rate_limit', reason: $json.reason }) }}",
+        "options": {
+          "responseCode": 429
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1296,
+        32
+      ],
+      "id": "76041bc4-3656-4c23-925b-f4a1aa70b1b5",
+      "name": "Reject like rate limited",
+      "notes": "Returns HTTP 429 with the reason ip or total."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://itxkrlannxehrnbryosd.supabase.co/rest/v1/rpc/change_likes",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"p_id\": \"{{ $('Validate like input').first().json.data.id }}\",\n  \"p_delta\": {{ $('Validate like input').first().json.data.delta }}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1312,
+        -192
+      ],
+      "id": "9c5bdde9-1eef-46f0-8609-92358950be25",
+      "name": "Change likes",
+      "credentials": {
+        "supabaseApi": {
+          "id": "Q1irvftVe6VXzLSh",
+          "name": "Supabase account"
+        }
+      },
+      "onError": "continueErrorOutput",
+      "notes": "Raises or lowers the like counter by one in an atomic database function."
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: 'like_failed' }) }}",
+        "options": {
+          "responseCode": 500
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1552,
+        -64
+      ],
+      "id": "c6694c17-28ca-4dea-90ae-7943eb09a271",
+      "name": "Reject like failed",
+      "notes": "Returns HTTP 500 when the database call fails."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "17f4f346-e2a0-4fea-a451-eaf188713bf1",
+              "leftValue": "={{ $json.found }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1536,
+        -288
+      ],
+      "id": "adbd3610-3828-4cd3-bbae-a333a975db29",
+      "name": "Recipe found?",
+      "notes": "Checks whether the recipe id exists."
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: 'not_found' }) }}",
+        "options": {
+          "responseCode": 404
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1760,
+        -192
+      ],
+      "id": "3a59a427-053a-4ae6-a2ad-88a51732b679",
+      "name": "Reject unknown recipe",
+      "notes": "Returns HTTP 404 for an unknown recipe id."
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ likes: $json.likes }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1760,
+        -384
+      ],
+      "id": "1337fc20-da16-4551-b5bf-20704be0c45d",
+      "name": "Return likes",
+      "notes": "Sends the new like count to Angular."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://itxkrlannxehrnbryosd.supabase.co/rest/v1/rpc/consume_rate",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"p_ip\": \"{{ $('Extract client IP').first().json.client_ip }}\",\n  \"p_ip_limit\": 10,\n  \"p_total_limit\": 30,\n  \"p_scope\": \"like\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        864,
+        -96
+      ],
+      "id": "b751fb03-3fd4-4b2a-a6c6-84a01d46b3fa",
+      "name": "Check like rate limit",
+      "credentials": {
+        "supabaseApi": {
+          "id": "Q1irvftVe6VXzLSh",
+          "name": "Supabase account"
+        }
+      },
+      "notes": "Limits likes per minute per IP (10) and system wide (30) in the like scope."
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Receive like request": {
+      "main": [
+        [
+          {
+            "node": "Extract client IP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract client IP": {
+      "main": [
+        [
+          {
+            "node": "Validate like input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate like input": {
+      "main": [
+        [
+          {
+            "node": "Is like input valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is like input valid?": {
+      "main": [
+        [
+          {
+            "node": "Check like rate limit",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject invalid like",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is like rate ok?": {
+      "main": [
+        [
+          {
+            "node": "Change likes",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject like rate limited",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Change likes": {
+      "main": [
+        [
+          {
+            "node": "Recipe found?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject like failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recipe found?": {
+      "main": [
+        [
+          {
+            "node": "Return likes",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject unknown recipe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check like rate limit": {
+      "main": [
+        [
+          {
+            "node": "Is like rate ok?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "zfgEhjlV0Y1YKHuT",
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionTimeout": -1,
+    "availableInMCP": false,
+    "redactCallerExecutions": true
+  },
+  "versionId": "82e9f4a4-7047-47c4-bd4c-4eea693b6718",
+  "meta": {
+    "instanceId": "32a728ff74b1ad7d0269d65cce568827b1140956b4ee1ee71d38adddf86c34db"
+  },
+  "nodeGroups": [],
+  "id": "XrUPixexPmBa7JQH",
+  "tags": []
+}
