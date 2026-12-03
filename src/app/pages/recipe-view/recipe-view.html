@@ -1,6 +1,6 @@
 <header class="top">
   <app-logo variant="dark" />
-  <a class="back" [routerLink]="back().link">
+  <a class="back" [routerLink]="back().link" [queryParams]="back().query">
     <img src="img/arrow-left.png" alt="" />
     {{ back().label }}
   </a>

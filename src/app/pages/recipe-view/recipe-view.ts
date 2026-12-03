@@ -7,7 +7,7 @@ import { NutritionTable } from '../../components/nutrition-table/nutrition-table
 import { Popup } from '../../components/popup/popup';
 import { PopupContent } from '../../models/popup-content';
 import { RecipeDetail } from '../../models/recipe-detail';
-import { DIET_OPTIONS, labelOf, TIME_OPTIONS } from '../../models/recipe-options';
+import { CUISINE_TILES, DIET_OPTIONS, labelOf, TIME_OPTIONS } from '../../models/recipe-options';
 import { AmountLabelPipe } from '../../pipes/amount-label-pipe';
 import { RecipeResults } from '../../services/recipe-results';
 
@@ -37,13 +37,20 @@ export class RecipeView implements OnInit {
   readonly dietLabel = computed(() => labelOf(DIET_OPTIONS, this.recipe()?.diet));
   readonly timeLabel = computed(() => labelOf(TIME_OPTIONS, this.recipe()?.time_category));
 
+  private readonly cuisine = this.route.snapshot.queryParamMap.get('cuisine');
+  private readonly page = this.route.snapshot.queryParamMap.get('page') ?? '1';
+
   /** Target and text of the back link, depending on where the user came from. */
   readonly back = computed(() => {
     const recipe = this.recipe();
+    const tile = CUISINE_TILES.find((t) => t.value === this.cuisine);
     if (this.from === 'results' && recipe) {
-      return { link: ['/results', recipe.batch_id], label: 'Recipe results' };
+      return { link: ['/results', recipe.batch_id], query: {}, label: 'Recipe results' };
     }
-    return { link: ['/cookbook'], label: 'Cookbook' };
+    if (this.from === 'category' && tile) {
+      return { link: ['/cookbook', tile.value], query: { page: this.page }, label: tile.label };
+    }
+    return { link: ['/cookbook'], query: {}, label: 'Cookbook' };
   });
 
   /** Loads the recipe when the page opens. */

@@ -7,12 +7,14 @@ import { Results } from './pages/results/results';
 import { readyGuard } from './guards/ready-guard';
 import { RecipeView } from './pages/recipe-view/recipe-view';
 import { Cookbook } from './pages/cookbook/cookbook';
+import { Category } from './pages/category/category';
 
 export const routes: Routes = [
     { path: '', component: Start },
     { path: 'generate-recipe', component: GenerateRecipe },
     { path: 'preferences', component: Preferences },
     { path: 'cookbook', component: Cookbook },
+    { path: 'cookbook/:cuisine', component: Category },
     { path: 'loading', component: Loading, canActivate: [readyGuard] },
     { path: 'results/:batchId', component: Results },
     { path: 'recipe-view/:id', component: RecipeView },

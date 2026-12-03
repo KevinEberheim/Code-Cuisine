@@ -52,13 +52,14 @@ export interface CuisineTile {
   label: string;
   image: string;
   emoji: string;
+  banner: string;
 }
 
 export const CUISINE_TILES: CuisineTile[] = [
-  { value: 'italian', label: 'Italian cuisine', image: 'cuisine-italian', emoji: 'emoji-italian' },
-  { value: 'german', label: 'German cuisine', image: 'cuisine-german', emoji: 'emoji-german' },
-  { value: 'japanese', label: 'Japanese cuisine', image: 'cuisine-japanese', emoji: 'emoji-japanese' },
-  { value: 'gourmet', label: 'Gourmet cuisine', image: 'cuisine-gourmet', emoji: 'emoji-gourmet' },
-  { value: 'indian', label: 'Indian cuisine', image: 'cuisine-indian', emoji: 'emoji-indian' },
-  { value: 'fusion', label: 'Fusion cuisine', image: 'cuisine-fusion', emoji: 'emoji-fusion' },
+  { value: 'italian', label: 'Italian cuisine', image: 'cuisine-italian', emoji: 'emoji-italian', banner: 'banner-italian' },
+  { value: 'german', label: 'German cuisine', image: 'cuisine-german', emoji: 'emoji-german', banner: 'banner-german' },
+  { value: 'japanese', label: 'Japanese cuisine', image: 'cuisine-japanese', emoji: 'emoji-japanese', banner: 'banner-japanese' },
+  { value: 'gourmet', label: 'Gourmet cuisine', image: 'cuisine-gourmet', emoji: 'emoji-gourmet', banner: 'banner-gourmet' },
+  { value: 'indian', label: 'Indian cuisine', image: 'cuisine-indian', emoji: 'emoji-indian', banner: 'banner-indian' },
+  { value: 'fusion', label: 'Fusion cuisine', image: 'cuisine-fusion', emoji: 'emoji-fusion', banner: 'banner-fusion' },
 ];

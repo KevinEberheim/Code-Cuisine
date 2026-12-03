@@ -1,4 +1,4 @@
-import { CookingTime, Cuisine } from './recipe-options';
+import { CookingTime, Cuisine, Diet } from './recipe-options';
 
 /** A generated recipe suggestion. */
 export interface Recipe {
@@ -39,4 +39,20 @@ export interface RecipeCard {
   title: string;
   cooking_time_min: number;
   likes: number;
+}
+
+/** A row of the category list. */
+export interface CategoryRecipe {
+  id: string;
+  title: string;
+  cooking_time_min: number;
+  diet: Diet;
+  time_category: CookingTime;
+  likes: number;
+}
+
+/** One page of the category list with the total number of recipes. */
+export interface CategoryPage {
+  rows: CategoryRecipe[];
+  total: number;
 }

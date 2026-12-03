@@ -1,0 +1,61 @@
+<header class="top">
+    <app-logo variant="dark" />
+    <a class="back" routerLink="/cookbook">
+        <app-icon name="arrow-left" [size]="20" />
+        Cookbook
+    </a>
+</header>
+
+@if (tile(); as t) {
+<main>
+    <div class="content">
+        <div class="action">
+            <a class="btn-generate" routerLink="/generate-recipe">Generate a recipe</a>
+        </div>
+
+        <div class="banner">
+            <img [src]="'img/' + t.banner + '.png'" alt="" />
+            <h1>{{ t.label }}</h1>
+        </div>
+
+        <ol class="list">
+            @for (recipe of recipes(); track recipe.id; let i = $index) {
+            <li>
+                <a class="row" [routerLink]="['/recipe-view', recipe.id]"
+                    [queryParams]="{ from: 'category', cuisine: t.value, page: page() }">
+                    <span class="num">{{ offset() + i + 1 }}</span>
+                    <span class="info">
+                        <span class="time">
+                            <app-icon name="clock" [size]="16" />Cooking time: {{ recipe.cooking_time_min }}min
+                        </span>
+                        <span class="title">{{ recipe.title }}</span>
+                    </span>
+                    <span class="chips">
+                        @if (dietLabel(recipe.diet); as diet) {
+                        <span class="chip">{{ diet }}</span>
+                        }
+                        <span class="chip">{{ timeLabel(recipe.time_category) }}</span>
+                        <span class="chip"><app-icon name="heart" [size]="16" />{{ recipe.likes }}</span>
+                    </span>
+                </a>
+            </li>
+            }
+        </ol>
+
+        <nav class="pagination" aria-label="Pages">
+            <button type="button" class="arrow" aria-label="Previous page" [disabled]="page() <= 1"
+                (click)="goTo(page() - 1)">&lt;</button>
+            @for (item of pages(); track $index) {
+            @if (item === 'dots') {
+            <span class="dots">...</span>
+            } @else {
+            <button type="button" class="page" [attr.aria-current]="item === page() ? 'page' : null"
+                (click)="goTo(item)">{{ item }}</button>
+            }
+            }
+            <button type="button" class="arrow" aria-label="Next page" [disabled]="page() >= pageCount()"
+                (click)="goTo(page() + 1)">&gt;</button>
+        </nav>
+    </div>
+</main>
+}
