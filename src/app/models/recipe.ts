@@ -32,3 +32,11 @@ export function toRecipe(row: RecipeRow): Recipe {
     timeCategory: row.time_category,
   };
 }
+
+/** Short recipe data for cards in the cookbook. */
+export interface RecipeCard {
+  id: string;
+  title: string;
+  cooking_time_min: number;
+  likes: number;
+}

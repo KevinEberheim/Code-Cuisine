@@ -45,3 +45,20 @@ export const DIET_OPTIONS: Option<Diet>[] = [
 export function labelOf<T extends string>(options: Option<T>[], value?: T): string | undefined {
   return options.find((option) => option.value === value)?.label;
 }
+
+/** A cuisine tile of the cookbook with its images. */
+export interface CuisineTile {
+  value: Cuisine;
+  label: string;
+  image: string;
+  emoji: string;
+}
+
+export const CUISINE_TILES: CuisineTile[] = [
+  { value: 'italian', label: 'Italian cuisine', image: 'cuisine-italian', emoji: 'emoji-italian' },
+  { value: 'german', label: 'German cuisine', image: 'cuisine-german', emoji: 'emoji-german' },
+  { value: 'japanese', label: 'Japanese cuisine', image: 'cuisine-japanese', emoji: 'emoji-japanese' },
+  { value: 'gourmet', label: 'Gourmet cuisine', image: 'cuisine-gourmet', emoji: 'emoji-gourmet' },
+  { value: 'indian', label: 'Indian cuisine', image: 'cuisine-indian', emoji: 'emoji-indian' },
+  { value: 'fusion', label: 'Fusion cuisine', image: 'cuisine-fusion', emoji: 'emoji-fusion' },
+];

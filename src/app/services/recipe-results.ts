@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { Recipe, RecipeRow, toRecipe } from '../models/recipe';
+import { Recipe, RecipeCard, RecipeRow, toRecipe } from '../models/recipe';
 import { Supabase } from './supabase';
 import { RecipeDetail } from '../models/recipe-detail';
 
@@ -37,5 +37,21 @@ export class RecipeResults {
       .maybeSingle();
     if (error) throw error;
     return data as RecipeDetail | null;
+  }
+
+    /**
+   * Loads the most liked recipes.
+   * @param limit Maximum number of recipes.
+   * @returns Recipes sorted by likes, newest first on ties.
+   */
+  async loadMostLiked(limit: number): Promise<RecipeCard[]> {
+    const { data, error } = await this.supabase.client
+      .from('recipes')
+      .select('id, title, cooking_time_min, likes')
+      .order('likes', { ascending: false })
+      .order('created_at', { ascending: false })
+      .limit(limit);
+    if (error) throw error;
+    return (data ?? []) as RecipeCard[];
   }
 }

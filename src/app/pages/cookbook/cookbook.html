@@ -1,0 +1,58 @@
+<header class="top">
+    <app-logo variant="dark" />
+    <button class="back" type="button" (click)="back()">
+        <app-icon name="arrow-left" [size]="20" />
+        Back
+    </button>
+</header>
+
+<main>
+    <section class="head">
+        <div class="intro">
+            <h1>Cookbook</h1>
+            <p>
+                From quick bites to gourmet delights, explore them all in our ultimate cookbook and get
+                inspired for your next culinary adventure.
+            </p>
+        </div>
+
+        @if (loading()) {
+        <p class="hint" role="status">Loading recipes</p>
+        } @else if (top().length > 0) {
+        <section class="liked" aria-labelledby="liked-title">
+            <h2 id="liked-title">Most liked recipes <app-icon name="heart" [size]="24" /></h2>
+            <ul class="cards">
+                @for (recipe of top(); track recipe.id) {
+                <li>
+                    <a class="card" [routerLink]="['/recipe-view', recipe.id]" [queryParams]="{ from: 'cookbook' }">
+                        <span class="info">
+                            <span class="time">
+                                <app-icon name="clock" [size]="16" />Cooking time: {{ recipe.cooking_time_min }}min
+                            </span>
+                            <span class="title">{{ recipe.title }}</span>
+                        </span>
+                        <span class="chip"><app-icon name="heart" [size]="16" />{{ recipe.likes }}</span>
+                    </a>
+                </li>
+                }
+            </ul>
+        </section>
+        }
+    </section>
+
+    <ul class="tiles">
+        @for (tile of tiles; track tile.value) {
+        <li>
+            <a class="tile" [routerLink]="['/cookbook', tile.value]">
+                <h2>{{ tile.label }} <img [src]="'img/' + tile.emoji + '.png'" alt="" /></h2>
+                <img class="photo" [src]="'img/' + tile.image + '.png'" [alt]="tile.label" />
+            </a>
+        </li>
+        }
+    </ul>
+
+    <a class="new" routerLink="/generate-recipe">
+        Generate new recipe
+        <app-icon name="arrow" [size]="24" />
+    </a>
+</main>
