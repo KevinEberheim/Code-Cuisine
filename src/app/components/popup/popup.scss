@@ -61,3 +61,18 @@ p {
     transform: translateX(100vw);
   }
 }
+
+@media (max-width: 600px) {
+  .popup {
+    padding: 40px 24px;
+  }
+
+  h2 {
+    font-size: 24px;
+  }
+
+  .close {
+    top: 16px;
+    right: 20px;
+  }
+}

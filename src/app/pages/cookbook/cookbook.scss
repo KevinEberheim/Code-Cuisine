@@ -6,7 +6,7 @@
 }
 
 .top {
-    padding: 40px 0 0 64px;
+    padding: var(--top) 0 0 var(--gutter);
 }
 
 .back {
@@ -25,7 +25,7 @@
 main {
     display: flex;
     flex-direction: column;
-    width: calc(100% - 48px);
+    width: calc(100% - 2 * var(--side));
     max-width: 1440px;
     margin: 48px auto 0;
     padding-bottom: 64px;
@@ -224,6 +224,60 @@ main {
     }
 
     .intro h1 {
-        font-size: 44px;
+        font-size: 40px;
+    }
+
+    main {
+        margin-top: 24px;
+    }
+
+    .head {
+        gap: 16px;
+        margin-bottom: 40px;
+        padding: 16px;
+    }
+
+    .intro p {
+        font-size: 18px;
+    }
+
+    .cards li {
+        flex-basis: min(280px, 80%);
+    }
+
+    .info {
+        display: contents;
+    }
+
+    .card {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px 16px;
+    }
+
+    .time {
+        grid-area: 1 / 1;
+    }
+
+    .chip {
+        grid-area: 1 / 2;
+    }
+
+    .title {
+        grid-area: 2 / 1 / 3 / 3;
+        font-size: 20px;
+    }
+
+    .tiles {
+        gap: 24px;
+    }
+
+    .tile h2 {
+        font-size: 24px;
+    }
+
+    .new {
+        align-self: center;
+        margin: 40px 0 0;
     }
 }

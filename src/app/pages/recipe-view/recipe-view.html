@@ -2,7 +2,7 @@
   <app-logo variant="dark" />
   <a class="back" [routerLink]="back().link" [queryParams]="back().query">
     <img src="img/arrow-left.png" alt="" />
-    {{ back().label }}
+    <span class="label">{{ back().label }}</span>
   </a>
 </header>
 
@@ -14,7 +14,7 @@
         <p class="meta"><app-icon name="clock" [size]="20" />Cooking time: {{ r.cooking_time_min }}min</p>
         <h1>{{ r.title }}</h1>
         <p class="meta">
-          Cooking person: {{ r.portions }}
+          <span class="persons">Cooking person: {{ r.portions }}</span>
           @for (chef of chefs(); track chef) {
           <app-chef-badge [chef]="chef" />
           }
@@ -36,7 +36,7 @@
         <h2 id="ingredients-title">Ingredients</h2>
         <img class="deco right" src="img/deco-ingredients-right.png" alt="" />
       </div>
-      <div class="columns">
+      <div class="columns" [class.collapsed]="!ingredientsOpen()">
         <div>
           <h3>Your ingredients</h3>
           <ul class="list">
@@ -54,6 +54,11 @@
           </ul>
         </div>
       </div>
+      <button class="toggle" type="button" [attr.aria-expanded]="ingredientsOpen()"
+        (click)="ingredientsOpen.update((v) => !v)">
+        {{ ingredientsOpen() ? 'Hide' : 'Show' }} ingredients
+        <span aria-hidden="true" [class.closed]="!ingredientsOpen()">&#9650;</span>
+      </button>
     </section>
 
     <section aria-labelledby="directions-title">
@@ -62,7 +67,7 @@
         <h2 id="directions-title">Directions</h2>
         <img class="deco right" src="img/deco-directions-right.png" alt="" />
       </div>
-      <ol class="steps">
+      <ol class="steps" [class.collapsed]="!directionsOpen()">
         @for (step of r.steps; track step.order) {
         <li class="step">
           <div class="step-head">
@@ -74,6 +79,11 @@
         </li>
         }
       </ol>
+      <button class="toggle" type="button" [attr.aria-expanded]="directionsOpen()"
+        (click)="directionsOpen.update((v) => !v)">
+        {{ directionsOpen() ? 'Hide' : 'Show' }} directions
+        <span aria-hidden="true" [class.closed]="!directionsOpen()">&#9650;</span>
+      </button>
     </section>
 
     <footer class="like">
@@ -106,5 +116,3 @@
 @if (notFound()) {
 <app-popup [content]="notFoundContent" />
 }
-
-<app-footer />

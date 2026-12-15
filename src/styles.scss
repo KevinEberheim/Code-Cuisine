@@ -43,6 +43,9 @@
   --loader-green: rgb(196, 208, 196);
   --cookbook-head: rgb(57, 96, 57, 4%);
   --cookbook-card: rgb(219, 224, 219, 70%);
+  --gutter: 64px;
+  --top: 40px;
+  --side: 24px;
 }
 
 * {
@@ -52,4 +55,20 @@
 
 body {
   font-family: 'Quicksand', sans-serif;
+}
+
+@media (max-width: 600px) {
+  :root {
+    --gutter: 16px;
+    --top: 16px;
+    --side: 16px;
+  }
+
+  .back .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
 }

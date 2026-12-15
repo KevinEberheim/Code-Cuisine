@@ -6,7 +6,7 @@
 }
 
 .top {
-  padding: 40px 0 0 64px;
+  padding: var(--top) 0 0 var(--gutter);
 }
 
 .back {
@@ -23,7 +23,7 @@
 }
 
 main {
-  width: calc(100% - 48px);
+  width: calc(100% - 2 * var(--side));
   max-width: 720px;
   margin: 48px auto 0;
   padding-bottom: 64px;
@@ -49,4 +49,22 @@ p {
   margin: 0;
   font: 500 18px 'Quicksand', sans-serif;
   line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+  main {
+    margin-top: 24px;
+  }
+
+  h1 {
+    font-size: 40px;
+  }
+
+  h2 {
+    font-size: 20px;
+  }
+
+  p {
+    font-size: 16px;
+  }
 }

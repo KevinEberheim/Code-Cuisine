@@ -6,13 +6,13 @@
 }
 
 header {
-  padding: 40px 0 0 64px;
+  padding: var(--top) 0 0 var(--gutter);
 }
 
 main {
   display: flex;
   flex-direction: column;
-  width: calc(100% - 48px);
+  width: calc(100% - 2 * var(--side));
   max-width: 1281px;
   margin: 64px auto 0;
   padding-bottom: 64px;
@@ -135,5 +135,53 @@ h2 {
 
   h1 {
     font-size: 40px;
+  }
+}
+
+@media (max-width: 600px) {
+  main {
+    margin-top: 24px;
+  }
+
+  .intro {
+    gap: 0;
+    margin-bottom: 32px;
+  }
+
+  .text {
+    display: contents;
+  }
+
+  h1 {
+    order: 1;
+    margin: 0 0 16px;
+    font-size: 32px;
+  }
+
+  .robot {
+    order: 2;
+    width: 100%;
+    margin-bottom: 16px;
+  }
+
+  .text p {
+    order: 3;
+    max-width: none;
+    margin: 0 0 16px;
+    font-size: 18px;
+  }
+
+  .chips {
+    order: 4;
+    gap: 12px;
+  }
+
+  .chip {
+    font-size: 18px;
+  }
+
+  .new {
+    align-self: center;
+    margin: 40px 0 0;
   }
 }

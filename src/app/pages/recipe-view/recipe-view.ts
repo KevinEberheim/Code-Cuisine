@@ -38,7 +38,8 @@ export class RecipeView implements OnInit {
   );
   readonly dietLabel = computed(() => labelOf(DIET_OPTIONS, this.recipe()?.diet));
   readonly timeLabel = computed(() => labelOf(TIME_OPTIONS, this.recipe()?.time_category));
-
+  readonly ingredientsOpen = signal(true);
+  readonly directionsOpen = signal(true);
   private readonly cuisine = this.route.snapshot.queryParamMap.get('cuisine');
   private readonly page = this.route.snapshot.queryParamMap.get('page') ?? '1';
 
@@ -71,7 +72,7 @@ export class RecipeView implements OnInit {
     this.notFound.set(this.recipe() === null);
   }
 
-    private readonly likes = inject(Likes);
+  private readonly likes = inject(Likes);
   private pending = false;
   readonly likeError = signal(false);
   readonly liked = computed(() => {

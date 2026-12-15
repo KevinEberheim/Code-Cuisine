@@ -39,3 +39,9 @@ h3 {
 small {
   font: 500 14px 'Quicksand', sans-serif;
 }
+
+@media (max-width: 600px) {
+  .chips {
+    gap: 12px;
+  }
+}

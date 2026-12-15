@@ -6,7 +6,7 @@
 }
 
 header {
-  padding: 40px 0 0 64px;
+  padding: var(--top) 0 0 var(--gutter);
   margin-bottom: 64px;
 }
 
@@ -28,7 +28,7 @@ h1 {
 .workspace {
   display: flex;
   flex-direction: column;
-  width: calc(100% - 48px);
+  width: calc(100% - 2 * var(--side));
   max-width: 1087px;
   margin: 0 auto;
   text-align: left;
@@ -190,5 +190,43 @@ h1 {
   .panel {
     flex: none;
     width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  header {
+    margin-bottom: 40px;
+  }
+
+  main {
+    text-align: left;
+    padding: 0 var(--side);
+  }
+
+  .workspace {
+    width: 100%;
+  }
+
+  h1 {
+    font-size: 40px;
+  }
+
+  .intro {
+    margin-bottom: 40px;
+    font-size: 18px;
+  }
+
+  .panel {
+    padding: 20px;
+  }
+
+  .add {
+    grid-template-columns: 1fr;
+    row-gap: 20px;
+  }
+
+  .btn-next {
+    align-self: center;
+    margin-top: 40px;
   }
 }
