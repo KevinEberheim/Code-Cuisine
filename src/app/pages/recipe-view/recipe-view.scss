@@ -36,13 +36,13 @@ main {
   padding: 40px 48px;
   border: 1px solid var(--cremy);
   border-radius: 20px;
-  background: var(--cremy);
+  background: rgba(250, 240, 230, 0.3);
 }
 
 .head {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
   gap: 24px;
   padding: 24px;
   border-radius: 20px;
@@ -85,31 +85,32 @@ h1 {
   }
 }
 
+.facts {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
 .band {
-  position: relative;
   display: grid;
   place-items: center;
-  min-height: 60px;
-  border-radius: 10px;
-  background: var(--cremy);
+  width: 100%;
+
+  img,
+  h2 {
+    grid-area: 1 / 1;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
 
   h2 {
     margin: 0;
     font: 600 32px 'Quicksand', sans-serif;
     color: var(--middle-green);
-  }
-}
-
-.deco {
-  position: absolute;
-  bottom: 0;
-
-  &.left {
-    left: 0;
-  }
-
-  &.right {
-    right: 0;
   }
 }
 
@@ -254,6 +255,35 @@ h1 {
   text-decoration: none;
 }
 
+@media (max-width: 1000px) {
+  .head {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  h1 {
+    max-width: none;
+  }
+
+  .facts {
+    display: contents;
+  }
+
+  .title {
+    order: 1;
+  }
+
+  app-nutrition-table {
+    order: 2;
+  }
+
+  .chips {
+    order: 3;
+    margin: 0;
+  }
+}
+
 @media (max-width: 800px) {
   .steps {
     grid-template-columns: 1fr;
@@ -274,33 +304,13 @@ h1 {
     margin-top: 24px;
   }
 
+  .head {
+    padding: 8px;
+  }
+
   .recipe {
     gap: 32px;
-    padding: 16px;
-  }
-
-  .head {
-    flex-direction: column;
-    flex-wrap: nowrap;
-    gap: 16px;
-    padding: 16px;
-  }
-
-  .facts {
-    display: contents;
-  }
-
-  .title {
-    order: 1;
-  }
-
-  app-nutrition-table {
-    order: 2;
-  }
-
-  .chips {
-    order: 3;
-    margin: 0;
+    padding: 8px;
   }
 
   .persons {
@@ -308,8 +318,7 @@ h1 {
   }
 
   h1 {
-    max-width: none;
-    font-size: 28px;
+    font-size: 24px;
   }
 
   .meta {
@@ -318,11 +327,6 @@ h1 {
 
   .band h2 {
     font-size: 24px;
-  }
-
-  .deco {
-    width: auto;
-    max-height: 56px;
   }
 
   .columns {

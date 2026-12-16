@@ -45,3 +45,9 @@ dd {
 small {
   font: 500 16px 'Quicksand', sans-serif;
 }
+
+@media (max-width: 600px) {
+  dt, dd {
+    font-size: 18px;
+  }
+}

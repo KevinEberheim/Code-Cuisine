@@ -23,7 +23,7 @@
             <li>
                 <a class="row" [routerLink]="['/recipe-view', recipe.id]"
                     [queryParams]="{ from: 'category', cuisine: t.value, page: page() }">
-                    <span class="num">{{ offset() + i + 1 }}</span>
+                    <span class="num">{{ offset() + i + 1 }}.</span>
                     <span class="info">
                         <span class="time">
                             <app-icon name="clock" [size]="16" />Cooking time: {{ recipe.cooking_time_min }}min

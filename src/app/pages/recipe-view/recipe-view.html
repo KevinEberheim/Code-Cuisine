@@ -32,9 +32,8 @@
 
     <section aria-labelledby="ingredients-title">
       <div class="band">
-        <img class="deco left" src="img/deco-ingredients-left.png" alt="" />
+        <img src="img/band-ingredients.png" alt="" />
         <h2 id="ingredients-title">Ingredients</h2>
-        <img class="deco right" src="img/deco-ingredients-right.png" alt="" />
       </div>
       <div class="columns" [class.collapsed]="!ingredientsOpen()">
         <div>
@@ -63,9 +62,8 @@
 
     <section aria-labelledby="directions-title">
       <div class="band">
-        <img class="deco left" src="img/deco-directions-left.png" alt="" />
+        <img src="img/band-directions.png" alt="" />
         <h2 id="directions-title">Directions</h2>
-        <img class="deco right" src="img/deco-directions-right.png" alt="" />
       </div>
       <ol class="steps" [class.collapsed]="!directionsOpen()">
         @for (step of r.steps; track step.order) {
@@ -116,3 +114,5 @@
 @if (notFound()) {
 <app-popup [content]="notFoundContent" />
 }
+
+<app-footer />

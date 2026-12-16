@@ -11,7 +11,7 @@
     max-width: 1440px;
     min-height: 100vh;
     margin: 0 auto;
-    padding: var(--top) 0 64px var(--gutter);
+    padding: var(--top) 552px 64px var(--gutter);
     overflow: hidden;
 
     &::before {
@@ -41,7 +41,7 @@ header {
 }
 
 main {
-  margin-bottom: auto;
+    margin-bottom: auto;
 }
 
 header,
@@ -99,25 +99,103 @@ footer {
 }
 
 app-footer {
-  position: relative;
-  z-index: 1;
-  --footer-color: var(--cremy);
+    position: relative;
+    z-index: 1;
+    --footer-color: var(--cremy);
 }
 
-@media (max-width: 600px) {
-  header { margin-bottom: 64px; }
-  .subtitle { font-size: 28px; }
-  h1 { font-size: 64px; margin-bottom: 40px; }
-  .btn { font-size: 20px; }
+@media (max-width: 1100px) {
+    .content {
+        padding-right: 250px;
+    }
 
-  footer {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
-    margin-top: 160px;
+    .content::before {
+        right: -200px;
+    }
+}
 
-    h2 { font-size: 28px; }
-  }
+@media (max-width: 800px) {
+    .content {
+        padding-right: 150px;
+    }
 
-  .content::before { right: -330px; }
+    .content::before {
+        right: -300px;
+    }
+}
+
+@media (max-width: 700px) {
+    header {
+        margin-bottom: 64px;
+    }
+
+    .subtitle {
+        font-size: 28px;
+    }
+
+    h1 {
+        font-size: 64px;
+        margin-bottom: 40px;
+    }
+
+    .btn {
+        font-size: 20px;
+    }
+
+    footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+        margin-top: 160px;
+
+        h2 {
+            font-size: 28px;
+        }
+    }
+
+    .content::before {
+        right: -330px;
+    }
+}
+
+@media (max-width: 374px) {
+    .content {
+        padding-left: 16px;
+        padding-right: 100px;
+    }
+
+    header {
+        margin-bottom: 40px;
+    }
+
+    .subtitle {
+        font-size: 24px;
+    }
+
+    h1 {
+        font-size: 48px;
+        margin-bottom: 32px;
+    }
+
+    .btn {
+        padding: 12px 20px;
+        font-size: 18px;
+    }
+
+    footer {
+        gap: 12px;
+        margin-top: 120px;
+
+        h2 {
+            font-size: 24px;
+        }
+    }
+
+    .cookbook {
+        font-size: 18px;
+    }
+
+    .content::before {
+        right: -350px;
+    }
 }
