@@ -21,7 +21,7 @@
         right: 40px;
         width: 480px;
         height: 100%;
-        background: url('/img/hero.png') no-repeat;
+        background: url('../../../assets/hero/hero.png') no-repeat;
         background-size: cover;
         background-position: center;
         pointer-events: none;
@@ -29,7 +29,7 @@
 
     @media (min-height: 1025px) {
         &::before {
-            background: url('/img/hero-tall.png') no-repeat;
+            background: url('../../../assets/hero/hero-tall.png') no-repeat;
             background-size: cover;
             background-position: center;
         }
