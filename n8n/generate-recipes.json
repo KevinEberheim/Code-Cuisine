@@ -90,7 +90,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const input = $('Validate input').first().json.data;\nconst out = $input.first().json;\nlet raw = out.content?.parts?.[0]?.text\n  ?? out.candidates?.[0]?.content?.parts?.[0]?.text\n  ?? out.text ?? out.output ?? out;\nif (typeof raw === 'string') raw = raw.replace(/```json|```/g, '').trim();\nconst parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;\nconst recipes = parsed.recipes;\n\nif (!Array.isArray(recipes) || recipes.length !== 3) throw new Error('Gemini did not return exactly 3 recipes');\n\nconst wanted = input.ingredients.map((i) => i.name.toLowerCase());\nconst need = Math.ceil(wanted.length * 0.7);\nrecipes.forEach((r, n) => {\n  const used = (r.used_ingredients ?? []).map((i) => String(i.name).toLowerCase());\n  const hits = wanted.filter((w) => used.some((u) => u.includes(w) || w.includes(u))).length;\n  if (hits < need) throw new Error(`Recipe ${n + 1} uses too few ingredients`);\n  if ((r.extra_ingredients ?? []).length > 3) throw new Error(`Recipe ${n + 1} has too many extras`);\n  if (!r.title || !Array.isArray(r.steps) || !r.nutrition) throw new Error(`Recipe ${n + 1} incomplete`);\n});\n\nconst listed = input.ingredients.map((i) => ({ ...i, key: i.name.toLowerCase() }));\nconst fits = (u) => {\n  const name = String(u.name).toLowerCase();\n  const own = listed.find((l) => name.includes(l.key) || l.key.includes(name));\n  return !own || own.unit !== u.unit || u.amount <= own.amount * 1.05;\n};\nconst enough = recipes.every((r) => (r.used_ingredients ?? []).every(fits));\n\nreturn recipes.map((r) => ({ json: { ...r, request: input, enough } }));"
+        "jsCode": "const input = $('Validate input').first().json.data;\nconst out = $input.first().json;\nlet raw = out.content?.parts?.[0]?.text\n  ?? out.candidates?.[0]?.content?.parts?.[0]?.text\n  ?? out.text ?? out.output ?? out;\nif (typeof raw === 'string') raw = raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1);\nconst parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;\nconst recipes = parsed.recipes;\n\nif (!Array.isArray(recipes) || recipes.length !== 3) throw new Error('Gemini did not return exactly 3 recipes');\n\nconst wanted = input.ingredients.map((i) => i.name.toLowerCase());\nconst need = Math.ceil(wanted.length * 0.7);\nrecipes.forEach((r, n) => {\n  const used = (r.used_ingredients ?? []).map((i) => String(i.name).toLowerCase());\n  const hits = wanted.filter((w) => used.some((u) => u.includes(w) || w.includes(u))).length;\n  if (hits < need) throw new Error(`Recipe ${n + 1} uses too few ingredients`);\n  if ((r.extra_ingredients ?? []).length > 3) throw new Error(`Recipe ${n + 1} has too many extras`);\n  if (!r.title || !Array.isArray(r.steps) || !r.nutrition) throw new Error(`Recipe ${n + 1} incomplete`);\n});\n\nconst listed = input.ingredients.map((i) => ({ ...i, key: i.name.toLowerCase() }));\nconst fits = (u) => {\n  const name = String(u.name).toLowerCase();\n  const own = listed.find((l) => name.includes(l.key) || l.key.includes(name));\n  return !own || own.unit !== u.unit || u.amount <= own.amount * 1.05;\n};\nconst enough = recipes.every((r) => (r.used_ingredients ?? []).every(fits));\n\nreturn recipes.map((r) => ({ json: { ...r, request: input, enough } }));"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -138,44 +138,6 @@
       },
       "onError": "continueErrorOutput",
       "notes": "Saves the 3 recipes in the Supabase table recipes."
-    },
-    {
-      "parameters": {
-        "modelId": {
-          "__rl": true,
-          "value": "models/gemini-3.5-flash",
-          "mode": "list",
-          "cachedResultName": "Gemini 3.5 Flash"
-        },
-        "messages": {
-          "values": [
-            {
-              "content": "=You are a cooking assistant. Create exactly 3 different recipes as JSON.\n\nAvailable ingredients (user input): {{ JSON.stringify($('Validate input').first().json.data.ingredients) }}\nPortions: {{ $('Validate input').first().json.data.portions }}\nCooking helpers: {{ $('Validate input').first().json.data.helpers }}\nTime category: {{ $('Validate input').first().json.data.time }} (quick = up to 20 min, medium = 20 to 45 min, complex = over 45 min)\nCuisine: {{ $('Validate input').first().json.data.cuisine }}\nDiet: {{ $('Validate input').first().json.data.diet }} (none = no restriction)\nLanguage of all texts: {{ $('Validate input').first().json.data.language }}\n\nRules:\n- Each recipe uses at least 70 percent of the available ingredients.\n- Each recipe has at most 3 extra ingredients (basic ones only), listed in extra_ingredients.\n- The 3 recipes differ in preparation method or flavor.\n- Respect the diet strictly. Do not use ingredients that violate it.\n- Scale all amounts to the requested portions. Use as much of an available ingredient as the portions need, even if that is more than the user listed.\n- Keep the names of used_ingredients exactly as the user wrote them.\n- Do not list salt, pepper or water as extra ingredients.\n- Units must be one of: piece, ml, gram.\n- Steps are chronological and beginner friendly. Use waiting times for other steps. Assign each step to a helper number from 1 to {{ $('Validate input').first().json.data.helpers }}. Steps that run at the same time list the other step orders in parallel_with.\n- Every helper gets at least one step, and the final steps may be shared.\n- The cooking time matches the time category.\n- Nutrition in kcal, protein_g, carbs_g, fat_g, per portion and for the whole recipe.\n- Titles are short and natural.\n\nReturn only JSON in this form, no text around it:\n{\"recipes\":[{\"title\":\"\",\"cooking_time_min\":0,\"used_ingredients\":[{\"name\":\"\",\"amount\":0,\"unit\":\"\"}],\"extra_ingredients\":[{\"name\":\"\",\"amount\":0,\"unit\":\"\"}],\"steps\":[{\"order\":1,\"title\":\"\",\"text\":\"\",\"helper\":1,\"parallel_with\":[]}],\"nutrition\":{\"per_portion\":{\"kcal\":0,\"protein_g\":0,\"carbs_g\":0,\"fat_g\":0},\"total\":{\"kcal\":0,\"protein_g\":0,\"carbs_g\":0,\"fat_g\":0}}}]}"
-            }
-          ]
-        },
-        "jsonOutput": true,
-        "builtInTools": {},
-        "options": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.googleGemini",
-      "typeVersion": 1.2,
-      "position": [
-        1120,
-        -96
-      ],
-      "id": "f011987f-cc87-48c5-b591-1eb6d6dab0fe",
-      "name": "Generate 3 recipes with Gemini",
-      "retryOnFail": true,
-      "waitBetweenTries": 3000,
-      "credentials": {
-        "googlePalmApi": {
-          "id": "PES3T4XObWw2sWtt",
-          "name": "Google Gemini(PaLM) Api account"
-        }
-      },
-      "onError": "continueErrorOutput",
-      "notes": "Asks Gemini for 3 different recipes as JSON, based on ingredients and preferences. Retries on temporary errors."
     },
     {
       "parameters": {
@@ -255,7 +217,7 @@
       "typeVersion": 1.5,
       "position": [
         1088,
-        112
+        128
       ],
       "id": "c6cce021-fe26-4c84-9933-90645f5ce0a4",
       "name": "Reject quota exceeded",
@@ -379,8 +341,8 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        1584,
-        256
+        1696,
+        272
       ],
       "id": "02d2d51d-c1eb-4d28-819f-8e150404ffc9",
       "name": "Reject AI unavailable",
@@ -434,8 +396,8 @@
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
       "position": [
-        1392,
-        96
+        1472,
+        112
       ],
       "id": "6b6318bd-4171-4b81-9264-bd12fc135b09",
       "name": "Mail AI unavailable",
@@ -556,6 +518,46 @@
       "name": "Reject insufficient ingredients",
       "executeOnce": true,
       "notes": "Returns HTTP 422 when the ingredient amounts do not cover the selected portions."
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1280,
+        288
+      ],
+      "id": "db41a333-cffd-489f-ab90-69beff682313",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "PES3T4XObWw2sWtt",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      },
+      "notes": "Gemini model used by the recipe generator."
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a cooking assistant. Create exactly 3 different recipes as JSON.\n\nAvailable ingredients (user input): {{ JSON.stringify($('Validate input').first().json.data.ingredients) }}\nPortions: {{ $('Validate input').first().json.data.portions }}\nCooking helpers: {{ $('Validate input').first().json.data.helpers }}\nTime category: {{ $('Validate input').first().json.data.time }} (quick = up to 20 min, medium = 20 to 45 min, complex = over 45 min)\nCuisine: {{ $('Validate input').first().json.data.cuisine }}\nDiet: {{ $('Validate input').first().json.data.diet }} (none = no restriction)\nLanguage of all texts: {{ $('Validate input').first().json.data.language }}\n\nRules:\n- Each recipe uses at least 70 percent of the available ingredients.\n- Each recipe has at most 3 extra ingredients (basic ones only), listed in extra_ingredients.\n- The 3 recipes differ in preparation method or flavor.\n- Respect the diet strictly. Do not use ingredients that violate it.\n- Scale all amounts to the requested portions. Use as much of an available ingredient as the portions need, even if that is more than the user listed.\n- Keep the names of used_ingredients exactly as the user wrote them.\n- Do not list salt, pepper or water as extra ingredients.\n- Units must be one of: piece, ml, gram.\n- Steps are chronological and beginner friendly. Use waiting times for other steps. Assign each step to a helper number from 1 to {{ $('Validate input').first().json.data.helpers }}. Steps that run at the same time list the other step orders in parallel_with.\n- Every helper gets at least one step, and the final steps may be shared.\n- The cooking time matches the time category.\n- Nutrition in kcal, protein_g, carbs_g, fat_g, per portion and for the whole recipe.\n- Titles are short and natural.\n\nReturn only JSON in this form, no text around it:\n{\"recipes\":[{\"title\":\"\",\"cooking_time_min\":0,\"used_ingredients\":[{\"name\":\"\",\"amount\":0,\"unit\":\"\"}],\"extra_ingredients\":[{\"name\":\"\",\"amount\":0,\"unit\":\"\"}],\"steps\":[{\"order\":1,\"title\":\"\",\"text\":\"\",\"helper\":1,\"parallel_with\":[]}],\"nutrition\":{\"per_portion\":{\"kcal\":0,\"protein_g\":0,\"carbs_g\":0,\"fat_g\":0},\"total\":{\"kcal\":0,\"protein_g\":0,\"carbs_g\":0,\"fat_g\":0}}}]}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1152,
+        -96
+      ],
+      "id": "747baa2b-4d5d-4577-94ac-ec6556856416",
+      "name": "Generate 3 recipes with Gemini",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput",
+      "notes": "Asks Gemini for 3 different recipes as JSON, based on ingredients and preferences. Retries on temporary errors."
     }
   ],
   "pinData": {},
@@ -641,24 +643,6 @@
         [
           {
             "node": "Mail save failed",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Generate 3 recipes with Gemini": {
-      "main": [
-        [
-          {
-            "node": "Parse and check Gemini output",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Mail AI unavailable",
             "type": "main",
             "index": 0
           }
@@ -789,6 +773,35 @@
           }
         ]
       ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generate 3 recipes with Gemini",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate 3 recipes with Gemini": {
+      "main": [
+        [
+          {
+            "node": "Parse and check Gemini output",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mail AI unavailable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -800,7 +813,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "5d725a13-811d-490e-a64c-5b11f3fdb68c",
+  "versionId": "7a0d7926-2523-4d14-b7ff-75d30d7c1956",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "32a728ff74b1ad7d0269d65cce568827b1140956b4ee1ee71d38adddf86c34db"
