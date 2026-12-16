@@ -45,6 +45,7 @@ h1 {
   border-radius: 20px;
   background: var(--olive-green-30);
   font-size: 18px;
+  min-height: 200px;
 
   label,
   h2 {
@@ -99,8 +100,12 @@ h1 {
 
 .serving-row {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
+}
+
+.add-btn {
+  margin-top: 2px;
 }
 
 .suggestions {
@@ -124,11 +129,25 @@ h1 {
   border: none;
   background: none;
   cursor: pointer;
+  border-radius: 8px;
+  transition: background-color 0.2s ease;
 
   &:disabled {
     opacity: 0.35;
     cursor: not-allowed;
   }
+}
+
+.icon-btn[aria-label='Edit ingredient']:hover:not(:disabled),
+.icon-btn[aria-label='Edit ingredient']:focus-visible,
+.icon-btn[aria-label='Delete ingredient']:hover:not(:disabled),
+.icon-btn[aria-label='Delete ingredient']:focus-visible {
+  background: rgb(57 96 57 / 40%);
+}
+
+.icon-btn[aria-label='Save changes']:hover:not(:disabled),
+.icon-btn[aria-label='Save changes']:focus-visible {
+  background: rgb(250 240 230);
 }
 
 .items {
@@ -147,6 +166,7 @@ h1 {
   padding: 8px 12px;
   border-radius: 8px;
   animation: appear 0.25s ease;
+  --pill-h: 40px;
 
   &::before {
     content: '•';
@@ -155,6 +175,27 @@ h1 {
   &:hover:not(.editing) {
     background: var(--cremy);
   }
+}
+
+.item.editing {
+  align-items: flex-start;
+
+  &::before,
+  .name,
+  .icon-btn,
+  .amount {
+    display: flex;
+    align-items: center;
+    height: var(--pill-h);
+  }
+
+  .amount {
+    justify-content: center;
+  }
+}
+
+:host ::ng-deep .item.editing .trigger {
+  height: var(--pill-h);
 }
 
 .amount-label {
@@ -173,6 +214,24 @@ h1 {
   color: var(--cremy);
   font: 600 24px 'Quicksand', sans-serif;
   text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+
+  &:hover,
+  &:focus-visible {
+    background: rgb(5 94 5);
+    color: #fff;
+  }
+}
+
+.add-btn {
+  border-radius: 8px;
+  color: var(--olive-green);
+  transition: background-color 0.2s ease;
+
+  &:hover:not(:disabled),
+  &:focus-visible {
+    background: rgb(250 240 230);
+  }
 }
 
 @keyframes appear {

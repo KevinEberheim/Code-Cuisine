@@ -30,9 +30,16 @@ h3 {
   cursor: pointer;
   transition: background-color 0.2s ease, color 0.2s ease;
 
-  &.selected {
+  &.selected,
+  &.selected:hover,
+  &.selected:focus-visible {
     background: var(--olive-green-20);
     color: var(--dark-green);
+  }
+
+  &:hover,
+  &:focus-visible {
+    background: rgb(250 224 198);
   }
 }
 

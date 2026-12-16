@@ -29,23 +29,26 @@ button {
 }
 
 .options {
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
-  z-index: 2;
+  position: static;
   min-width: 100%;
-  margin: 0;
-  padding: 8px 0;
+  margin: 4px 0 0;
+  padding: 4px 0;
   list-style: none;
-  border-radius: 12px;
-  background: var(--cremy);
+  background: transparent;
   animation: appear 0.2s ease;
 
   button {
     width: 100%;
     padding: 4px 16px;
+    border-radius: 8px;
     background: none;
     text-align: left;
+    transition: background-color 0.2s ease;
+
+    &:hover,
+    &:focus-visible {
+      background: rgb(250 240 230);
+    }
   }
 }
 

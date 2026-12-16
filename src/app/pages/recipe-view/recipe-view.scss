@@ -242,6 +242,13 @@ h1 {
   color: var(--cremy);
   font: 600 24px 'Quicksand', sans-serif;
   text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+
+  &:hover,
+  &:focus-visible {
+    background: rgb(5 94 5);
+    color: #fff;
+  }
 }
 
 .new {
@@ -253,6 +260,13 @@ h1 {
   font: 500 20px 'Quicksand', sans-serif;
   color: var(--olive-green);
   text-decoration: none;
+  padding: 8px 16px;
+  transition: background-color 0.2s ease;
+
+  &:hover,
+  &:focus-visible {
+    background: rgb(57 96 57 / 10%);
+  }
 }
 
 @media (max-width: 1000px) {

@@ -8,11 +8,12 @@ import { AmountLabelPipe } from '../../pipes/amount-label-pipe';
 import { IngredientList } from '../../services/ingredient-list';
 import { IngredientSuggestions } from '../../services/ingredient-suggestions';
 import { Footer } from '../../components/footer/footer';
+import { Icon } from '../../components/icon/icon';
 
 /** Page to collect the ingredients the user has at home. */
 @Component({
   selector: 'app-generate-recipe',
-  imports: [FormsModule, RouterLink, Logo, UnitSelect, AmountLabelPipe, Footer],
+  imports: [FormsModule, RouterLink, Logo, UnitSelect, AmountLabelPipe, Footer, Icon],
   templateUrl: './generate-recipe.html',
   styleUrl: './generate-recipe.scss',
 })

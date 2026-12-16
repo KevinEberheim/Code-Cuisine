@@ -48,6 +48,13 @@ main {
     color: var(--cremy);
     font: 600 24px 'Quicksand', sans-serif;
     text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease;
+
+    &:hover,
+    &:focus-visible {
+        background: rgb(5 94 5);
+        color: #fff;
+    }
 }
 
 .banner {
@@ -91,9 +98,13 @@ main {
     gap: 16px;
     color: inherit;
     text-decoration: none;
+    padding: 4px 8px;
+    border-radius: 12px;
+    transition: background-color 0.2s ease;
 
-    &:hover .title {
-        text-decoration: underline;
+    &:hover,
+    &:focus-visible {
+        background: rgb(250 240 230 / 70%);
     }
 }
 

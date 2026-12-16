@@ -19,14 +19,16 @@ h2 {
 
 button {
   display: flex;
-  padding: 0;
+  padding: 4px;
   border: none;
+  border-radius: 8px;
   background: none;
   cursor: pointer;
-  transition: transform 0.2s ease;
+  transition: background-color 0.2s ease;
 
-  &:hover:not(:disabled) {
-    transform: scale(1.1);
+  &:hover:not(:disabled),
+  &:focus-visible {
+    background: rgb(231 236 231);
   }
 
   &:disabled {

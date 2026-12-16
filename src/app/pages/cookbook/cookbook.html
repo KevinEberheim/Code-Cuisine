@@ -45,7 +45,9 @@
         <li>
             <a class="tile" [routerLink]="['/cookbook', tile.value]">
                 <h2>{{ tile.label }} <img [src]="'img/' + tile.emoji + '.png'" alt="" /></h2>
-                <img class="photo" [src]="'img/' + tile.image + '.png'" [alt]="tile.label" />
+                <div class="frame">
+                    <img class="photo" [src]="'img/' + tile.image + '.png'" [alt]="tile.label" />
+                </div>
             </a>
         </li>
         }

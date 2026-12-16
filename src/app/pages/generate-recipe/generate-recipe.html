@@ -34,8 +34,9 @@
                         <input id="amount" class="pill amount" name="amount" type="number" min="1" placeholder="100"
                             [(ngModel)]="amount" />
                         <app-unit-select [(value)]="unit" />
-                        <button class="icon-btn" type="submit" aria-label="Add ingredient" [disabled]="!canAdd()">
-                            <img src="img/plus.png" alt="" />
+                        <button class="icon-btn add-btn" type="submit" aria-label="Add ingredient"
+                            [disabled]="!canAdd()">
+                            <app-icon name="plus" [size]="24" />
                         </button>
                     </div>
                 </div>

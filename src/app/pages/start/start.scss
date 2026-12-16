@@ -67,10 +67,12 @@ h1 {
     text-decoration: none;
     background: var(--cremy);
     color: var(--btn-text);
-    transition: transform 0.2s ease;
+    transition: background-color 0.2s ease;
 
-    &:hover {
-        transform: scale(1.05);
+    &:hover,
+    &:focus-visible {
+        background: rgb(250 224 198);
+        font-weight: 700;
     }
 }
 
@@ -88,13 +90,16 @@ footer {
     font: 500 20px 'Quicksand', sans-serif;
     color: var(--cremy);
     text-decoration: none;
+    padding: 8px 16px;
+    transition: background-color 0.2s ease;
 
-    img {
-        transition: transform 0.2s ease;
+    &:hover,
+    &:focus-visible {
+        background: rgb(250 240 230 / 10%);
     }
 
     &:hover img {
-        transform: translateX(6px);
+        transform: none;
     }
 }
 
