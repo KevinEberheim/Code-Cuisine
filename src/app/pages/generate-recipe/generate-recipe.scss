@@ -6,8 +6,9 @@
 }
 
 header {
+  max-width: 1440px;
+  margin: 0 auto 64px;
   padding: var(--top) 0 0 var(--gutter);
-  margin-bottom: 64px;
 }
 
 main {
