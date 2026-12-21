@@ -6,14 +6,13 @@ import { Logo } from '../../components/logo/logo';
 import { RecipeCard } from '../../models/recipe';
 import { CUISINE_TILES } from '../../models/recipe-options';
 import { RecipeResults } from '../../services/recipe-results';
-import { Footer } from '../../components/footer/footer';
 
 const MOST_LIKED_COUNT = 3;
 
 /** Cookbook page with the most liked recipes and the cuisine categories. */
 @Component({
   selector: 'app-cookbook',
-  imports: [RouterLink, Logo, Icon, Footer],
+  imports: [RouterLink, Logo, Icon],
   templateUrl: './cookbook.html',
   styleUrl: './cookbook.scss',
 })
