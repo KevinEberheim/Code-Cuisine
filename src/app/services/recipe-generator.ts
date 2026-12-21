@@ -25,6 +25,12 @@ export class RecipeGenerator {
     };
   }
 
+  /** Clears ingredients and preferences so the next recipe starts empty. */
+  clearInput(): void {
+    this.list.clear();
+    this.prefs.reset();
+  }
+
   /**
    * Requests the recipes from n8n.
    * @returns The batch id of the saved recipes.

@@ -41,4 +41,9 @@ export class IngredientList {
       list.map((i) => (i.name === name ? { ...i, ...changes } : i)),
     );
   }
+
+  /** Removes all ingredients from the list. */
+  clear(): void {
+    this.items.set([]);
+  }
 }

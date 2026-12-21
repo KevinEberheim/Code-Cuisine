@@ -42,6 +42,7 @@ export class Loading implements OnInit {
       const batchId = await this.generator.generate();
       await this.waitForMinimum(startedAt);
       await this.router.navigate(['/results', batchId]);
+      this.generator.clearInput();
     } catch (error) {
       await this.waitForMinimum(startedAt);
       this.error.set(popupFor(error as GenerateError));
