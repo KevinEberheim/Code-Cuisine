@@ -54,18 +54,18 @@
                         <span class="name">{{ item.name }}</span>
                         <button class="icon-btn" type="button" aria-label="Save changes" [disabled]="!canSave()"
                             (click)="saveEdit()">
-                            <img src="img/check.png" alt="" />
+                            <img src="img/check.svg" alt="" />
                         </button>
                         } @else {
                         <span class="amount-label">{{ item | amountLabel }}</span>
                         <span class="name">{{ item.name }}</span>
                         <button class="icon-btn" type="button" aria-label="Edit ingredient" (click)="startEdit(item)">
-                            <img src="img/edit.png" alt="" />
+                            <img src="img/edit.svg" alt="" />
                         </button>
                         }
                         <button class="icon-btn" type="button" aria-label="Delete ingredient"
                             (click)="remove(item.name)">
-                            <img src="img/trash.png" alt="" />
+                            <img src="img/trash.svg" alt="" />
                         </button>
                     </li>
                     }

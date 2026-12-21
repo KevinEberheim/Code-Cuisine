@@ -1,7 +1,7 @@
 <header class="top">
   <app-logo variant="dark" />
   <a class="back" [routerLink]="back().link" [queryParams]="back().query">
-    <img src="img/arrow-left.png" alt="" />
+    <img src="img/arrow-left.svg" alt="" />
     <span class="label">{{ back().label }}</span>
   </a>
 </header>
@@ -32,7 +32,7 @@
 
     <section aria-labelledby="ingredients-title">
       <div class="band">
-        <img src="img/band-ingredients.png" alt="" />
+        <img src="img/band-ingredients.svg" alt="" />
         <h2 id="ingredients-title">Ingredients</h2>
       </div>
       <div class="columns" [class.collapsed]="!ingredientsOpen()">
@@ -62,7 +62,7 @@
 
     <section aria-labelledby="directions-title">
       <div class="band">
-        <img src="img/band-directions.png" alt="" />
+        <img src="img/band-directions.svg" alt="" />
         <h2 id="directions-title">Directions</h2>
       </div>
       <ol class="steps" [class.collapsed]="!directionsOpen()">
@@ -91,7 +91,7 @@
       </p>
       <button class="heart" type="button" [attr.aria-pressed]="liked()"
         [attr.aria-label]="liked() ? 'Remove your heart' : 'Give this recipe a heart'" (click)="toggleLike()">
-        <img [src]="liked() ? 'img/heart-filled.png' : 'img/heart.png'" alt="" />
+        <img [src]="liked() ? 'img/heart-filled.svg' : 'img/heart.svg'" alt="" />
       </button>
       @if (likeError()) {
       <p class="like-error" role="alert">Could not save your heart. Please try again.</p>

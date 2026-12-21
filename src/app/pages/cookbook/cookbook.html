@@ -44,7 +44,7 @@
         @for (tile of tiles; track tile.value) {
         <li>
             <a class="tile" [routerLink]="['/cookbook', tile.value]">
-                <h2>{{ tile.label }} <img [src]="'img/' + tile.emoji + '.png'" alt="" /></h2>
+                <h2>{{ tile.label }} <img [src]="'img/' + tile.emoji + '.svg'" alt="" /></h2>
                 <div class="frame">
                     <img class="photo" [src]="'img/' + tile.image + '.png'" [alt]="tile.label" />
                 </div>

@@ -1,7 +1,7 @@
 <header>
   <app-logo variant="dark" />
   <a class="back" routerLink="/generate-recipe">
-    <img src="img/arrow-left.png" alt="" />
+    <img src="img/arrow-left.svg" alt="" />
     <span class="label">Ingredients</span>
   </a>
 </header>
@@ -29,9 +29,9 @@
   </div>
 
   <section class="panel">
-    <app-chip-group heading="Cooking time:" icon="img/clock.png" [options]="timeOptions" [(value)]="prefs.time" />
-    <app-chip-group heading="Cuisine" icon="img/globe.png" [options]="cuisineOptions" [(value)]="prefs.cuisine" />
-    <app-chip-group heading="Diet preferences" icon="img/cutlery.png" [options]="dietOptions" [(value)]="prefs.diet" />
+    <app-chip-group heading="Cooking time:" icon="img/clock.svg" [options]="timeOptions" [(value)]="prefs.time" />
+    <app-chip-group heading="Cuisine" icon="img/globe.svg" [options]="cuisineOptions" [(value)]="prefs.cuisine" />
+    <app-chip-group heading="Diet preferences" icon="img/cutlery.svg" [options]="dietOptions" [(value)]="prefs.diet" />
   </section>
 
   <button class="btn-generate" type="button" [disabled]="!prefs.isComplete()" (click)="generate()">

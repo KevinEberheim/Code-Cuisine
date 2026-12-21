@@ -22,7 +22,7 @@
   <section class="cards" aria-label="Recipe suggestions">
     @for (recipe of recipes(); track recipe.id; let i = $index) {
       <article class="card">
-        <p class="label"><img src="img/cloche.png" alt="" />Recipe {{ i + 1 }}</p>
+        <p class="label"><img src="img/cloche.svg" alt="" />Recipe {{ i + 1 }}</p>
         <h2>{{ recipe.title }}</h2>
         <p class="time">
           <app-icon name="clock" [size]="22" />Cooking time: {{ recipe.cookingTime }}min
@@ -34,7 +34,7 @@
 
   <a class="new" routerLink="/generate-recipe">
     Generate new recipe
-    <img src="img/arrow.png" alt="" />
+    <img src="img/arrow.svg" alt="" />
   </a>
 </main>
 
