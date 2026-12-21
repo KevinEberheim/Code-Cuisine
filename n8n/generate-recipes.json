@@ -7,18 +7,18 @@
         "path": "generate-recipe",
         "responseMode": "responseNode",
         "options": {
-          "allowedOrigins": "http://localhost:4200"
+          "allowedOrigins": "*"
         }
       },
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.2,
       "position": [
-        -384,
-        0
+        0,
+        320
       ],
-      "id": "a721e77e-9577-471e-8f85-6f04fc8faa43",
+      "id": "6565497c-79a7-4cc5-8ed4-a1a4639f2325",
       "name": "Receive recipe request",
-      "webhookId": "b9930f48-c3da-4c65-bf40-7311b887688a",
+      "webhookId": "9bcd2607-29b9-4ee4-9ba9-30974315812a",
       "notes": "Entry point from Angular"
     },
     {
@@ -28,10 +28,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -16,
-        0
+        368,
+        320
       ],
-      "id": "908d7c8c-50f2-4e63-a2af-3a6eb0f8474e",
+      "id": "00113492-4892-44bb-926c-230ad60ac1fd",
       "name": "Validate input",
       "notes": "Re-validates the Angular payload"
     },
@@ -63,10 +63,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        144,
-        0
+        528,
+        320
       ],
-      "id": "1226e682-c014-426a-a288-63d1abb36537",
+      "id": "31d6e951-9160-4ebc-a2ad-2095df786e41",
       "name": "Is input valid?",
       "notes": "Routes valid requests to Gemini and invalid ones to the error response."
     },
@@ -81,24 +81,24 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        336,
-        272
+        720,
+        592
       ],
-      "id": "2423cd16-2044-4670-9f83-88f995250f99",
+      "id": "5cf46481-1347-43ed-b64d-6bc9165c8ca7",
       "name": "Reject invalid input",
       "notes": "Returns HTTP 400 with the list of validation errors to Angular."
     },
     {
       "parameters": {
-        "jsCode": "const input = $('Validate input').first().json.data;\nconst out = $input.first().json;\nlet raw = out.content?.parts?.[0]?.text\n  ?? out.candidates?.[0]?.content?.parts?.[0]?.text\n  ?? out.text ?? out.output ?? out;\nif (typeof raw === 'string') raw = raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1);\nconst parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;\nconst recipes = parsed.recipes;\n\nif (!Array.isArray(recipes) || recipes.length !== 3) throw new Error('Gemini did not return exactly 3 recipes');\n\nconst wanted = input.ingredients.map((i) => i.name.toLowerCase());\nconst need = Math.ceil(wanted.length * 0.7);\nrecipes.forEach((r, n) => {\n  const used = (r.used_ingredients ?? []).map((i) => String(i.name).toLowerCase());\n  const hits = wanted.filter((w) => used.some((u) => u.includes(w) || w.includes(u))).length;\n  if (hits < need) throw new Error(`Recipe ${n + 1} uses too few ingredients`);\n  if ((r.extra_ingredients ?? []).length > 3) throw new Error(`Recipe ${n + 1} has too many extras`);\n  if (!r.title || !Array.isArray(r.steps) || !r.nutrition) throw new Error(`Recipe ${n + 1} incomplete`);\n});\n\nconst listed = input.ingredients.map((i) => ({ ...i, key: i.name.toLowerCase() }));\nconst fits = (u) => {\n  const name = String(u.name).toLowerCase();\n  const own = listed.find((l) => name.includes(l.key) || l.key.includes(name));\n  return !own || own.unit !== u.unit || u.amount <= own.amount * 1.05;\n};\nconst enough = recipes.every((r) => (r.used_ingredients ?? []).every(fits));\n\nreturn recipes.map((r) => ({ json: { ...r, request: input, enough } }));"
+        "jsCode": "const input = $('Validate input').first().json.data;\nconst out = $input.first().json;\nlet raw = out.content?.parts?.[0]?.text\n  ?? out.candidates?.[0]?.content?.parts?.[0]?.text\n  ?? out.text ?? out.output ?? out;\nif (typeof raw === 'string') raw = raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1);\nconst parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;\nconst recipes = parsed.recipes;\n\nif (!Array.isArray(recipes) || recipes.length !== 3) throw new Error('Gemini did not return exactly 3 recipes');\n\nconst wanted = input.ingredients.map((i) => i.name.toLowerCase());\nconst need = Math.ceil(wanted.length * 0.7);\nrecipes.forEach((r, n) => {\n  const used = (r.used_ingredients ?? []).map((i) => String(i.input_name ?? i.name).toLowerCase());\n  const hits = wanted.filter((w) => used.some((u) => u.includes(w) || w.includes(u))).length;\n  if (hits < need) throw new Error(`Recipe ${n + 1} uses too few ingredients`);\n  if ((r.extra_ingredients ?? []).length > 3) throw new Error(`Recipe ${n + 1} has too many extras`);\n  if (!r.title || !Array.isArray(r.steps) || !r.nutrition) throw new Error(`Recipe ${n + 1} incomplete`);\n});\n\nconst listed = input.ingredients.map((i) => ({ ...i, key: i.name.toLowerCase() }));\nconst fits = (u) => {\n  const name = String(u.input_name ?? u.name).toLowerCase();\n  const own = listed.find((l) => name.includes(l.key) || l.key.includes(name));\n  return !own || own.unit !== u.unit || u.amount <= own.amount * 1.05;\n};\nconst enough = recipes.every((r) => (r.used_ingredients ?? []).every(fits));\n\nreturn recipes.map((r) => ({ json: { ...r, request: input, enough } }));"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1488,
-        -96
+        1872,
+        224
       ],
-      "id": "e9380e30-e3be-40a5-8b6a-e0a439ff8d87",
+      "id": "cbbbe046-ddd6-4514-8649-da6a8ff71088",
       "name": "Parse and check Gemini output",
       "onError": "continueErrorOutput",
       "notes": "Parses the JSON and checks recipe count, ingredient usage (70 percent), extra ingredients (max 3) and required fields."
@@ -110,10 +110,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1936,
-        -320
+        2320,
+        0
       ],
-      "id": "461dc8f8-18c2-4c4f-87f7-2b5952d309f6",
+      "id": "2a98db45-25b8-49f9-b3ec-a60b15b75f08",
       "name": "Prepare database rows",
       "notes": "Maps each recipe to a row of the recipes table and adds one shared batch id."
     },
@@ -125,14 +125,14 @@
       "type": "n8n-nodes-base.supabase",
       "typeVersion": 1,
       "position": [
-        2192,
-        -256
+        2576,
+        64
       ],
-      "id": "00849946-6b7d-4752-a31d-edf42acec239",
+      "id": "8a81e51e-8f65-451d-bdf6-a7925b1bbdcb",
       "name": "Save recipes",
       "credentials": {
         "supabaseApi": {
-          "id": "Q1irvftVe6VXzLSh",
+          "id": "0ocN99wtFggCSDpU",
           "name": "Supabase account"
         }
       },
@@ -148,10 +148,10 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        2480,
-        -256
+        2864,
+        64
       ],
-      "id": "8ae662d7-92f9-493e-8e6d-fc8b0406d43f",
+      "id": "f4596715-0c4c-4fd6-89e6-b350b2d0bdf0",
       "name": "Return batch id",
       "executeOnce": true,
       "notes": "Sends the batch id to Angular, which loads the recipes from Supabase."
@@ -163,10 +163,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -176,
-        0
+        208,
+        320
       ],
-      "id": "63750581-1379-45af-a428-1715313c24e9",
+      "id": "12d578f7-216e-4562-9ac5-4b033c2cb5d6",
       "name": "Extract client IP",
       "notes": "Reads the client IP from proxy headers (IPv4 and IPv6) and validates the format."
     },
@@ -198,10 +198,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        928,
-        -80
+        1312,
+        240
       ],
-      "id": "5e3080a6-7dfd-4043-9d0e-9664effb0b58",
+      "id": "d607b310-e6a6-4e4b-801b-36e8b04e0cf9",
       "name": "Is quota available?",
       "notes": "Routes requests with free quota to Gemini and all others to the 429 response."
     },
@@ -216,10 +216,10 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        1088,
-        128
+        1472,
+        448
       ],
-      "id": "c6cce021-fe26-4c84-9933-90645f5ce0a4",
+      "id": "1d136328-fb8f-45d6-ada1-f6a968962ef2",
       "name": "Reject quota exceeded",
       "notes": "Returns HTTP 429 so Angular can show a meaningful quota message."
     },
@@ -237,14 +237,14 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        720,
-        -80
+        1104,
+        240
       ],
-      "id": "d28592ab-b1da-4476-a6cc-4517b914e651",
+      "id": "d2ef6e9e-68e4-41e1-9ee5-904401c9086e",
       "name": "Consume quota",
       "credentials": {
         "supabaseApi": {
-          "id": "Q1irvftVe6VXzLSh",
+          "id": "0ocN99wtFggCSDpU",
           "name": "Supabase account"
         }
       },
@@ -264,14 +264,14 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        336,
-        -32
+        720,
+        288
       ],
-      "id": "76774586-7a55-4516-a1c8-8494531f0942",
+      "id": "2af9261c-bed7-439c-bd86-e3cde326670e",
       "name": "Check rate limit",
       "credentials": {
         "supabaseApi": {
-          "id": "Q1irvftVe6VXzLSh",
+          "id": "0ocN99wtFggCSDpU",
           "name": "Supabase account"
         }
       },
@@ -305,10 +305,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        496,
-        -32
+        880,
+        288
       ],
-      "id": "50209e23-1922-4ab3-856d-5f286fc02b43",
+      "id": "32aeb575-c85d-420e-8a3e-fede99356abd",
       "name": "Is rate ok?",
       "notes": "Passes requests within the per-minute limit and blocks the rest with 429."
     },
@@ -323,10 +323,10 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        688,
-        128
+        1072,
+        448
       ],
-      "id": "70db12b1-7d4e-4c0b-8ecc-dc3cb088b25e",
+      "id": "328852d1-4433-4ecb-825f-ed72b3f15825",
       "name": "Reject rate limited",
       "notes": "Returns HTTP 429 with reason ip or total when too many requests arrive per minute."
     },
@@ -341,10 +341,10 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        1696,
-        272
+        2080,
+        592
       ],
-      "id": "02d2d51d-c1eb-4d28-819f-8e150404ffc9",
+      "id": "6689779e-8746-4239-bec8-cbc8b3baa155",
       "name": "Reject AI unavailable",
       "notes": "Returns HTTP 502 when Gemini fails after all retries, so Angular can show an error message."
     },
@@ -359,10 +359,10 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        1936,
-        80
+        2320,
+        400
       ],
-      "id": "bf26db8d-9ba2-4b7a-94fd-ac944ff60750",
+      "id": "f8fbc5a6-e0e5-4350-9865-84d868e6974a",
       "name": "Reject invalid AI answer",
       "notes": "Returns an error response so Angular does not wait forever."
     },
@@ -377,10 +377,10 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        2560,
-        -48
+        2944,
+        272
       ],
-      "id": "a436e034-6ed1-4bb9-baf4-cb45f320a277",
+      "id": "3dc6bf9a-ba5f-424c-a5dd-386cb3d0f98e",
       "name": "Reject save failed",
       "notes": "Returns an error response so Angular does not wait forever."
     },
@@ -396,15 +396,15 @@
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
       "position": [
-        1472,
-        112
+        1856,
+        432
       ],
-      "id": "6b6318bd-4171-4b81-9264-bd12fc135b09",
+      "id": "4b1aa566-3659-4b57-896d-43cb3ebbe782",
       "name": "Mail AI unavailable",
-      "webhookId": "f48ff4e3-0be4-40b6-a9b7-d2474a184e80",
+      "webhookId": "975c6200-7c0b-46c7-96e0-fc9ce1eb385e",
       "credentials": {
         "smtp": {
-          "id": "6cZfHpOpPKYk7twD",
+          "id": "icI7Hc036viYjMWo",
           "name": "SMTP account"
         }
       },
@@ -423,15 +423,15 @@
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
       "position": [
-        1696,
-        48
+        2080,
+        368
       ],
-      "id": "4aa0fbc3-a0c5-44c3-b2af-309146a7ec07",
+      "id": "3f28ec99-03f5-440a-96a4-470ea4899d8b",
       "name": "Mail invalid AI answer",
-      "webhookId": "f4b06144-63c2-4e10-b8dd-c48e6c887f21",
+      "webhookId": "5ace45bd-1d36-4c06-9299-12f4373173fd",
       "credentials": {
         "smtp": {
-          "id": "6cZfHpOpPKYk7twD",
+          "id": "icI7Hc036viYjMWo",
           "name": "SMTP account"
         }
       },
@@ -450,15 +450,15 @@
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
       "position": [
-        2384,
-        -48
+        2768,
+        272
       ],
-      "id": "0d639775-b196-4c3e-a6b9-62a168f26b35",
+      "id": "50b0326a-e74a-42b6-93f3-2ee0573da455",
       "name": "Mail save failed",
-      "webhookId": "5da116ad-9e67-465a-b077-ab0e7292afb6",
+      "webhookId": "bf834471-eea8-4487-9af1-3f53b1bf138e",
       "credentials": {
         "smtp": {
-          "id": "6cZfHpOpPKYk7twD",
+          "id": "icI7Hc036viYjMWo",
           "name": "SMTP account"
         }
       },
@@ -493,10 +493,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        1712,
-        -256
+        2096,
+        64
       ],
-      "id": "46f37690-ef83-4693-ad19-ad151ce4fed6",
+      "id": "95d51447-65d3-4c4b-a6b4-b0c203cd6224",
       "name": "Enough ingredients?",
       "notes": "Checks that the amounts of the user are enough for the selected portions."
     },
@@ -511,10 +511,10 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        1936,
-        -112
+        2320,
+        208
       ],
-      "id": "6a3d0675-c6fe-4fca-b485-465b0623b216",
+      "id": "eee05e72-0f67-471d-bd65-ec31bd3c142e",
       "name": "Reject insufficient ingredients",
       "executeOnce": true,
       "notes": "Returns HTTP 422 when the ingredient amounts do not cover the selected portions."
@@ -527,14 +527,14 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1.2,
       "position": [
-        1280,
-        288
+        1664,
+        608
       ],
-      "id": "db41a333-cffd-489f-ab90-69beff682313",
+      "id": "1d1e89a1-8f3c-4e2c-8caa-18323a015f37",
       "name": "Google Gemini Chat Model",
       "credentials": {
         "googlePalmApi": {
-          "id": "PES3T4XObWw2sWtt",
+          "id": "dtYp7vWD2KoFZq0S",
           "name": "Google Gemini(PaLM) Api account"
         }
       },
@@ -543,16 +543,16 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "=You are a cooking assistant. Create exactly 3 different recipes as JSON.\n\nAvailable ingredients (user input): {{ JSON.stringify($('Validate input').first().json.data.ingredients) }}\nPortions: {{ $('Validate input').first().json.data.portions }}\nCooking helpers: {{ $('Validate input').first().json.data.helpers }}\nTime category: {{ $('Validate input').first().json.data.time }} (quick = up to 20 min, medium = 20 to 45 min, complex = over 45 min)\nCuisine: {{ $('Validate input').first().json.data.cuisine }}\nDiet: {{ $('Validate input').first().json.data.diet }} (none = no restriction)\nLanguage of all texts: {{ $('Validate input').first().json.data.language }}\n\nRules:\n- Each recipe uses at least 70 percent of the available ingredients.\n- Each recipe has at most 3 extra ingredients (basic ones only), listed in extra_ingredients.\n- The 3 recipes differ in preparation method or flavor.\n- Respect the diet strictly. Do not use ingredients that violate it.\n- Scale all amounts to the requested portions. Use as much of an available ingredient as the portions need, even if that is more than the user listed.\n- Keep the names of used_ingredients exactly as the user wrote them.\n- Do not list salt, pepper or water as extra ingredients.\n- Units must be one of: piece, ml, gram.\n- Steps are chronological and beginner friendly. Use waiting times for other steps. Assign each step to a helper number from 1 to {{ $('Validate input').first().json.data.helpers }}. Steps that run at the same time list the other step orders in parallel_with.\n- Every helper gets at least one step, and the final steps may be shared.\n- The cooking time matches the time category.\n- Nutrition in kcal, protein_g, carbs_g, fat_g, per portion and for the whole recipe.\n- Titles are short and natural.\n\nReturn only JSON in this form, no text around it:\n{\"recipes\":[{\"title\":\"\",\"cooking_time_min\":0,\"used_ingredients\":[{\"name\":\"\",\"amount\":0,\"unit\":\"\"}],\"extra_ingredients\":[{\"name\":\"\",\"amount\":0,\"unit\":\"\"}],\"steps\":[{\"order\":1,\"title\":\"\",\"text\":\"\",\"helper\":1,\"parallel_with\":[]}],\"nutrition\":{\"per_portion\":{\"kcal\":0,\"protein_g\":0,\"carbs_g\":0,\"fat_g\":0},\"total\":{\"kcal\":0,\"protein_g\":0,\"carbs_g\":0,\"fat_g\":0}}}]}",
+        "text": "=You are a cooking assistant. Create exactly 3 different recipes as JSON.\n\nAvailable ingredients (user input): {{ JSON.stringify($('Validate input').first().json.data.ingredients) }}\nPortions: {{ $('Validate input').first().json.data.portions }}\nCooking helpers: {{ $('Validate input').first().json.data.helpers }}\nTime category: {{ $('Validate input').first().json.data.time }} (quick = up to 20 min, medium = 20 to 45 min, complex = over 45 min)\nCuisine: {{ $('Validate input').first().json.data.cuisine }}\nDiet: {{ $('Validate input').first().json.data.diet }} (none = no restriction)\nLanguage of all texts: English. Always write the recipe in English, even if the ingredients are written in another language.\n\nRules:\n- Each recipe uses at least 70 percent of the available ingredients.\n- Each recipe has at most 3 extra ingredients (basic ones only), listed in extra_ingredients.\n- The 3 recipes differ in preparation method or flavor.\n- Respect the diet strictly. Do not use ingredients that violate it.\n- Scale all amounts to the requested portions. Use as much of an available ingredient as the portions need, even if that is more than the user listed.\n- In used_ingredients, name is the English name of the ingredient and input_name is the name exactly as the user wrote it (the same text if it was already English).\n- All extra_ingredients, titles and steps are in English.\n- Do not list salt, pepper or water as extra ingredients.\n- Units must be one of: piece, ml, gram.\n- Steps are chronological and beginner friendly. Use waiting times for other steps. Assign each step to a helper number from 1 to {{ $('Validate input').first().json.data.helpers }}. Steps that run at the same time list the other step orders in parallel_with.\n- Every helper gets at least one step, and the final steps may be shared.\n- The cooking time matches the time category.\n- Nutrition in kcal, protein_g, carbs_g, fat_g, per portion and for the whole recipe.\n- Titles are short and natural.\n\nReturn only JSON in this form, no text around it:\n{\"recipes\":[{\"title\":\"\",\"cooking_time_min\":0,\"used_ingredients\":[{\"name\":\"\",\"input_name\":\"\",\"amount\":0,\"unit\":\"\"}],\"extra_ingredients\":[{\"name\":\"\",\"amount\":0,\"unit\":\"\"}],\"steps\":[{\"order\":1,\"title\":\"\",\"text\":\"\",\"helper\":1,\"parallel_with\":[]}],\"nutrition\":{\"per_portion\":{\"kcal\":0,\"protein_g\":0,\"carbs_g\":0,\"fat_g\":0},\"total\":{\"kcal\":0,\"protein_g\":0,\"carbs_g\":0,\"fat_g\":0}}}]}",
         "options": {}
       },
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3.1,
       "position": [
-        1152,
-        -96
+        1536,
+        224
       ],
-      "id": "747baa2b-4d5d-4577-94ac-ec6556856416",
+      "id": "2d91fb74-154b-4ac1-aa19-522b17aae01a",
       "name": "Generate 3 recipes with Gemini",
       "retryOnFail": true,
       "waitBetweenTries": 3000,
@@ -647,11 +647,6 @@
             "index": 0
           }
         ]
-      ]
-    },
-    "Return batch id": {
-      "main": [
-        []
       ]
     },
     "Extract client IP": {
@@ -809,16 +804,16 @@
     "executionOrder": "v1",
     "binaryMode": "separate",
     "timeSavedMode": "fixed",
-    "errorWorkflow": "zfgEhjlV0Y1YKHuT",
+    "errorWorkflow": "D5KJKHyVhe0JhYlc",
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "7a0d7926-2523-4d14-b7ff-75d30d7c1956",
+  "versionId": "4dd24244-aed4-4ec6-a6be-0b6b07feb854",
   "meta": {
     "templateCredsSetupCompleted": true,
-    "instanceId": "32a728ff74b1ad7d0269d65cce568827b1140956b4ee1ee71d38adddf86c34db"
+    "instanceId": "45ef6ef4c2c85d831064ff22c4df912cfe371ed8e782e03fa9ca57bc94cf7e0c"
   },
   "nodeGroups": [],
-  "id": "BrombocWbj4byDvI",
+  "id": "JhpHEj1ukwX7ztrQ",
   "tags": []
 }

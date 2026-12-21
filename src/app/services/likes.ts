@@ -17,13 +17,30 @@ export class Likes {
   }
 
   /**
-   * Sends a like or unlike to the workflow.
+   * Sends a like or unlike and shows it at once. The change is undone if the request fails.
    * @param id The recipe id.
    * @param liked True to like, false to remove the like.
    * @returns The new number of likes.
    * @throws Error if the request fails.
    */
   async send(id: string, liked: boolean): Promise<number> {
+    this.remember(id, liked);
+    try {
+      return await this.request(id, liked);
+    } catch (error) {
+      this.remember(id, !liked);
+      throw error;
+    }
+  }
+
+  /**
+   * Posts the like state to the workflow.
+   * @param id The recipe id.
+   * @param liked True to like, false to remove the like.
+   * @returns The new number of likes from the server.
+   * @throws Error if the response is not valid.
+   */
+  private async request(id: string, liked: boolean): Promise<number> {
     const response = await fetch(environment.likeUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -32,7 +49,6 @@ export class Likes {
     });
     const body = await response.json().catch(() => ({}));
     if (!response.ok || typeof body.likes !== 'number') throw new Error('like failed');
-    this.remember(id, liked);
     return body.likes;
   }
 
