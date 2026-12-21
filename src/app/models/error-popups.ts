@@ -31,12 +31,26 @@ function textFor(error: GenerateError): string {
 }
 
 /**
+ * Builds the pop-up for entries that are not real ingredients.
+ * @param items The rejected entries.
+ * @returns Title, text and action of the pop-up.
+ */
+function invalidPopup(items: string[] = []): PopupContent {
+  const names = items.slice(0, 3).map((i) => i.slice(0, 30)).join(', ');
+  const text = names
+    ? `We could not recognize "${names}" as an ingredient. Please check your input and try again.`
+    : 'Some entries are not recognized as ingredients. Please check your input and try again.';
+  return { ...INGREDIENTS_POPUP, title: 'Ups! Unknown ingredient...', text };
+}
+
+/**
  * Maps a generation error to the content of the error pop-up.
  * @param error The error thrown while generating recipes.
  * @returns Title, text and action of the pop-up.
  */
 export function popupFor(error: GenerateError): PopupContent {
-    if (error.code === 'validation' || error.code === 'insufficient') return INGREDIENTS_POPUP;
+  if (error.code === 'invalid_ingredient') return invalidPopup(error.items);
+  if (error.code === 'validation' || error.code === 'insufficient') return INGREDIENTS_POPUP;
   const action = { action: 'Go back to preferences', target: '/preferences' };
   return { title: 'Ups! Something went wrong...', text: textFor(error), ...action };
 }

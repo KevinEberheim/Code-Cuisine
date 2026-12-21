@@ -14,8 +14,8 @@ export interface GenerateRequest {
 
 /** Error codes returned by n8n or created by the client. */
 export const ERROR_CODES = [
-  'validation', 'insufficient', 'quota', 'rate_limit', 'ai_unavailable',
-  'ai_invalid', 'save_failed', 'timeout', 'network',
+  'validation', 'insufficient', 'invalid_ingredient', 'quota', 'rate_limit',
+  'ai_unavailable', 'ai_invalid', 'save_failed', 'timeout', 'network',
 ] as const;
 
 export type GenerateErrorCode = (typeof ERROR_CODES)[number];
@@ -24,4 +24,5 @@ export type GenerateErrorCode = (typeof ERROR_CODES)[number];
 export interface GenerateError {
   code: GenerateErrorCode;
   reason?: string;
+  items?: string[];
 }

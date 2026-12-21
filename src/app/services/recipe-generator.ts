@@ -61,11 +61,12 @@ export class RecipeGenerator {
   }
 
   /**
-   * Converts an n8n error body to a generation error.
-   * @param body Parsed response body.
-   */
-  private toError(body: { error?: string; reason?: string }): GenerateError {
+ * Converts an n8n error body to a generation error.
+ * @param body Parsed response body.
+ */
+  private toError(body: { error?: string; reason?: string; items?: unknown }): GenerateError {
     const known = ERROR_CODES.includes(body.error as GenerateErrorCode);
-    return { code: known ? (body.error as GenerateErrorCode) : 'network', reason: body.reason };
+    const items = Array.isArray(body.items) ? body.items.filter((i) => typeof i === 'string') : undefined;
+    return { code: known ? (body.error as GenerateErrorCode) : 'network', reason: body.reason, items };
   }
 }
