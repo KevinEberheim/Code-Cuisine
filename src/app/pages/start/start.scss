@@ -5,21 +5,21 @@
 }
 
 .content {
+    --hero-w: 480px;
     position: relative;
     display: flex;
     flex-direction: column;
     max-width: 1440px;
     min-height: 100vh;
     margin: 0 auto;
-    padding: var(--top) 552px 64px var(--gutter);
-    overflow: hidden;
+    padding: var(--top) calc(var(--hero-w) + 72px) 64px var(--gutter);
 }
 
 .hero {
     position: absolute;
     top: 0;
     right: 48px;
-    width: 480px;
+    width: var(--hero-w);
     height: 100%;
     background: url('../../../assets/hero/hero.png') no-repeat top center;
     background-size: cover;
@@ -103,13 +103,39 @@ app-footer {
     --footer-color: var(--cremy);
 }
 
+@media (min-width: 1101px) {
+    h1 {
+        --ratio: 7.5;
+        white-space: nowrap;
+        font-size: min(
+            104px,
+            calc((min(100vw, 1440px) - var(--gutter) - var(--hero-w) - 72px) / var(--ratio))
+        );
+    }
+}
+
+@media (min-height: 1741px) and (min-width: 1101px) {
+    .content {
+        --hero-w: clamp(480px, 27.7vh, 600px);
+    }
+}
+
+@media (min-height: 2161px) and (min-width: 1101px) {
+    .hero {
+        background-size: contain;
+        background-position: center top;
+    }
+}
+
 @media (max-width: 1100px) {
     .content {
         padding-right: 250px;
     }
 
     .hero {
-        right: -250px;
+        right: 0;
+        width: 280px;
+        background-position: left center;
     }
 }
 
@@ -119,7 +145,7 @@ app-footer {
     }
 
     .hero {
-        right: -300px;
+        width: 180px;
     }
 }
 
@@ -152,7 +178,7 @@ app-footer {
     }
 
     .hero {
-        right: -330px;
+        width: 150px;
     }
 
     .cookbook {
@@ -197,7 +223,7 @@ app-footer {
     }
 
     .hero {
-        right: -350px;
+        width: 130px;
     }
 }
 
