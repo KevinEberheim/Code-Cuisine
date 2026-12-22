@@ -22,7 +22,7 @@
             @for (recipe of recipes(); track recipe.id; let i = $index) {
             <li>
                 <a class="row" [routerLink]="['/recipe-view', recipe.id]"
-                    [queryParams]="{ from: 'category', cuisine: t.value, page: page() }">
+                    [queryParams]="{ from: 'category', cuisine: t.value, page: shownPage() }">
                     <span class="num">{{ offset() + i + 1 }}.</span>
                     <span class="info">
                         <span class="time">
@@ -43,18 +43,18 @@
         </ol>
 
         <nav class="pagination" aria-label="Pages">
-            <button type="button" class="arrow" aria-label="Previous page" [disabled]="page() <= 1"
-                (click)="goTo(page() - 1)">&lt;</button>
+            <button type="button" class="arrow" aria-label="Previous page" [disabled]="shownPage() <= 1"
+                (click)="goTo(shownPage() - 1)">&lt;</button>
             @for (item of pages(); track $index) {
             @if (item === 'dots') {
             <span class="dots">...</span>
             } @else {
-            <button type="button" class="page" [attr.aria-current]="item === page() ? 'page' : null"
+            <button type="button" class="page" [attr.aria-current]="item === shownPage() ? 'page' : null"
                 (click)="goTo(item)">{{ item }}</button>
             }
             }
-            <button type="button" class="arrow" aria-label="Next page" [disabled]="page() >= pageCount()"
-                (click)="goTo(page() + 1)">&gt;</button>
+            <button type="button" class="arrow" aria-label="Next page" [disabled]="shownPage() >= pageCount()"
+                (click)="goTo(shownPage() + 1)">&gt;</button>
         </nav>
     </div>
 </main>

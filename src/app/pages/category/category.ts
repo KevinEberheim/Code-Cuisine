@@ -30,11 +30,12 @@ export class Category {
     CUISINE_TILES.find((t) => t.value === this.params()?.get('cuisine')),
   );
   readonly page = computed(() => Math.max(1, Number(this.query()?.get('page')) || 1));
+  readonly shownPage = signal(1);
   readonly recipes = signal<CategoryRecipe[]>([]);
   readonly total = signal(0);
-  readonly offset = computed(() => (this.page() - 1) * PAGE_SIZE);
+  readonly offset = computed(() => (this.shownPage() - 1) * PAGE_SIZE);
   readonly pageCount = computed(() => Math.max(1, Math.ceil(this.total() / PAGE_SIZE)));
-  readonly pages = computed(() => pageItems(this.page(), this.pageCount()));
+  readonly pages = computed(() => pageItems(this.shownPage(), this.pageCount()));
 
   /** Reloads the list whenever the cuisine or the page changes. */
   constructor() {
@@ -47,28 +48,42 @@ export class Category {
   }
 
   /**
-   * Loads one page of the list. A failed request shows an empty list.
+   * Loads one page and shows it together with its page number.
+   * A failed request shows an empty list. Outdated answers are ignored.
    * @param cuisine The cuisine to load.
    * @param page The page number.
    */
   private async load(cuisine: Cuisine, page: number): Promise<void> {
     try {
       const result = await this.results.loadByCuisine(cuisine, page, PAGE_SIZE);
-      this.recipes.set(result.rows);
+      if (!this.isCurrent(cuisine, page)) return;
       this.total.set(result.total);
-      this.fixPage(page);
+      if (page > this.pageCount()) return this.goTo(this.pageCount(), true);
+      this.recipes.set(result.rows);
+      this.shownPage.set(page);
     } catch {
-      this.recipes.set([]);
-      this.total.set(0);
+      if (this.isCurrent(cuisine, page)) this.showEmpty(page);
     }
   }
 
+    /**
+   * Shows an empty list for a page, used when loading failed.
+   * @param page The page that failed to load.
+   */
+  private showEmpty(page: number): void {
+    this.recipes.set([]);
+    this.total.set(0);
+    this.shownPage.set(page);
+  }
+
   /**
- * Redirects to the last page if the requested page does not exist.
- * @param page The requested page.
- */
-  private fixPage(page: number): void {
-    if (page > this.pageCount()) this.goTo(this.pageCount(), true);
+   * Checks whether a finished request still matches the current route.
+   * @param cuisine The cuisine that was requested.
+   * @param page The page that was requested.
+   * @returns True if the answer is still wanted.
+   */
+  private isCurrent(cuisine: Cuisine, page: number): boolean {
+    return this.tile()?.value === cuisine && this.page() === page;
   }
 
   /**
