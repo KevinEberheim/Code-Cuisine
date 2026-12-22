@@ -50,7 +50,7 @@
                         @if (editingName() === item.name) {
                         <input class="pill amount" type="number" min="1" aria-label="Amount"
                             [(ngModel)]="draftAmount" />
-                        <app-unit-select [(value)]="draftUnit" />
+                        <app-unit-select [(value)]="draftUnit" [overlay]="true" />
                         <span class="name">{{ item.name }}</span>
                         <button class="icon-btn" type="button" aria-label="Save changes" [disabled]="!canSave()"
                             (click)="saveEdit()">

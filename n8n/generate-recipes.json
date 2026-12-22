@@ -75,7 +75,7 @@
         "respondWith": "json",
         "responseBody": "={{ JSON.stringify({ error: 'validation', details: $json.errors }) }}",
         "options": {
-          "responseCode": 400
+          "responseCode": 200
         }
       },
       "type": "n8n-nodes-base.respondToWebhook",
@@ -210,7 +210,7 @@
         "respondWith": "json",
         "responseBody": "={{ JSON.stringify({ error: 'quota', reason: $json.reason }) }}",
         "options": {
-          "responseCode": 429
+          "responseCode": 200
         }
       },
       "type": "n8n-nodes-base.respondToWebhook",
@@ -317,7 +317,7 @@
         "respondWith": "json",
         "responseBody": "={{ JSON.stringify({ error: 'rate_limit', reason: $json.reason }) }}",
         "options": {
-          "responseCode": 429
+          "responseCode": 200
         }
       },
       "type": "n8n-nodes-base.respondToWebhook",
@@ -335,7 +335,7 @@
         "respondWith": "json",
         "responseBody": "={{ JSON.stringify({ error: 'ai_unavailable' }) }}",
         "options": {
-          "responseCode": 502
+          "responseCode": 200
         }
       },
       "type": "n8n-nodes-base.respondToWebhook",
@@ -505,7 +505,7 @@
         "respondWith": "json",
         "responseBody": "={{ JSON.stringify({ error: 'insufficient' }) }}",
         "options": {
-          "responseCode": 422
+          "responseCode": 200
         }
       },
       "type": "n8n-nodes-base.respondToWebhook",
@@ -599,7 +599,7 @@
         "respondWith": "json",
         "responseBody": "={{ JSON.stringify({ error: 'invalid_ingredient', items: $json.invalid }) }}",
         "options": {
-          "responseCode": 422
+          "responseCode": 200
         }
       },
       "type": "n8n-nodes-base.respondToWebhook",
@@ -879,7 +879,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "ab35b6b4-3e97-46e7-86cb-12f68271144b",
+  "versionId": "740af947-f2c6-4a68-94e4-2a7f75f03d1f",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "45ef6ef4c2c85d831064ff22c4df912cfe371ed8e782e03fa9ca57bc94cf7e0c"

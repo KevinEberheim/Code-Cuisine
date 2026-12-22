@@ -24,6 +24,7 @@ h1 {
 .intro {
   margin-bottom: 64px;
   font: 500 24px 'Quicksand', sans-serif;
+  padding-inline: 8px;
 }
 
 .workspace {
@@ -46,7 +47,7 @@ h1 {
   border-radius: 20px;
   background: var(--olive-green-30);
   font-size: 18px;
-  min-height: 200px;
+  min-height: 240px;
 
   label,
   h2 {

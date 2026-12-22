@@ -1,3 +1,23 @@
+@mixin overlay {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 10;
+  min-width: 100%;
+  border-radius: 12px;
+  background: var(--cremy);
+  transition: grid-template-rows 0.2s ease, visibility 0s 0.2s;
+
+  &.open {
+    transition: grid-template-rows 0.2s ease, visibility 0s;
+  }
+
+  button:hover,
+  button:focus-visible {
+    background: var(--olive-green-20);
+  }
+}
+
 .select {
   position: relative;
 }
@@ -10,14 +30,15 @@ button {
 }
 
 .trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   padding: 8px 16px;
   border-radius: 999px;
   background: var(--cremy);
 }
 
 .caret {
-  display: inline-block;
-  margin-left: 8px;
   border-left: 4px solid transparent;
   border-right: 4px solid transparent;
   border-top: 5px solid currentColor;
@@ -28,14 +49,34 @@ button {
   }
 }
 
+.drop {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 0.2s ease, visibility 0s 0.2s;
+
+  &.open {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition: grid-template-rows 0.2s ease, visibility 0s;
+  }
+
+  &.overlay {
+    @include overlay;
+  }
+}
+
 .options {
-  position: static;
+  min-height: 0;
   min-width: 100%;
-  margin: 4px 0 0;
-  padding: 4px 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
   list-style: none;
-  background: transparent;
-  animation: appear 0.2s ease;
+
+  li:first-child {
+    margin-top: 4px;
+  }
 
   button {
     width: 100%;
@@ -52,9 +93,8 @@ button {
   }
 }
 
-@keyframes appear {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
+@media (max-width: 600px) {
+  .drop {
+    @include overlay;
   }
 }

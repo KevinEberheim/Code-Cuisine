@@ -207,6 +207,40 @@ app-footer {
     }
 
     footer {
-        margin-top: 64px;
+        margin-top: 48px;
+    }
+
+    h1 {
+        font-size: 64px;
+        margin-bottom: 40px;
+    }
+
+    .subtitle {
+        font-size: 40px;
+    }
+}
+
+@media (max-height: 670px) and (max-width: 380px) {
+    header {
+        margin-bottom: 16px;
+    }
+
+    footer {
+        margin-top: 16px;
+    }
+
+    h1 {
+        font-size: 40px;
+        margin-bottom: 32px;
+    }
+
+    .subtitle {
+        font-size: 24px;
+    }
+
+    footer {
+        h2 {
+            font-size: 24px;
+        }
     }
 }

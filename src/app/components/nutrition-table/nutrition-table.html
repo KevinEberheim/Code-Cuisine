@@ -9,16 +9,18 @@
     </button>
   </div>
   <dl class="items">
-    @for (item of items(); track item.label) {
-      <div class="item">
-        <dt>{{ item.label }}</dt>
-        <dd>
-          {{ item.value }}
-          @if (item.percent !== null) {
-            <small>{{ item.percent }}%</small>
-          }
-        </dd>
-      </div>
+    @for (row of rows(); track row.label) {
+    <div class="item">
+      <dt>{{ row.label }}</dt>
+      @for (m of modes; track m) {
+      <dd [class.hidden]="m !== mode()">
+        {{ row.cells[m].value }}
+        @if (row.cells[m].percent !== null) {
+        <small>{{ row.cells[m].percent }}%</small>
+        }
+      </dd>
+      }
+    </div>
     }
   </dl>
 </section>

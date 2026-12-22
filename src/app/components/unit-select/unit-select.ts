@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, model, signal } from '@angular/core';
+import { Component, ElementRef, inject, input, model, signal } from '@angular/core';
 import { Unit, UNITS } from '../../models/ingredient';
 
 /** Custom dropdown to choose a measurement unit. */
@@ -13,6 +13,7 @@ export class UnitSelect {
   readonly units = UNITS;
   readonly value = model<Unit>('gram');
   readonly open = signal(false);
+  readonly overlay = input(false);
 
   /** Opens or closes the option list. */
   toggle(): void {

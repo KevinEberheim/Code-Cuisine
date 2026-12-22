@@ -7,18 +7,18 @@
         "path": "like-recipe",
         "responseMode": "responseNode",
         "options": {
-          "allowedOrigins": "http://localhost:4200"
+          "allowedOrigins": "*"
         }
       },
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.2,
       "position": [
         0,
-        0
+        384
       ],
-      "id": "138cfd3e-9ab5-4033-b063-812c6285e908",
+      "id": "839ce511-da3f-4a91-a835-e0eec4dc56a0",
       "name": "Receive like request",
-      "webhookId": "e1ae1cf7-b777-48d3-b64e-12f1e9c3584a",
+      "webhookId": "defb5817-6195-4c1f-8c6d-28b1f77f2992",
       "notes": "Entry point for like and unlike requests from Angular."
     },
     {
@@ -29,9 +29,9 @@
       "typeVersion": 2,
       "position": [
         224,
-        0
+        384
       ],
-      "id": "6e80af6f-a650-4ef3-af86-330b6b8bcb31",
+      "id": "fd3c1213-833c-4042-aa31-4bf0a7ac597d",
       "name": "Extract client IP",
       "notes": "Reads the client IP from proxy headers (IPv4 and IPv6) and validates the format."
     },
@@ -43,9 +43,9 @@
       "typeVersion": 2,
       "position": [
         416,
-        0
+        384
       ],
-      "id": "299bd816-e82e-45ef-8bc9-427b5de04b10",
+      "id": "2a0f1537-811c-4e36-80ce-43ec1b14a8e9",
       "name": "Validate like input",
       "notes": "Validates recipe id (UUID) and liked flag."
     },
@@ -78,9 +78,9 @@
       "typeVersion": 2.4,
       "position": [
         640,
-        0
+        384
       ],
-      "id": "6638884d-837e-48a3-b88d-257750e5bba0",
+      "id": "a6c06969-ea82-4c9b-9471-649ccca981f0",
       "name": "Is like input valid?",
       "notes": "Routes valid requests on and invalid ones to the 400 response."
     },
@@ -89,16 +89,16 @@
         "respondWith": "json",
         "responseBody": "={{ JSON.stringify({ error: 'validation', details: $json.errors }) }}",
         "options": {
-          "responseCode": 400
+          "responseCode": 200
         }
       },
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
         864,
-        128
+        512
       ],
-      "id": "57e9017a-4a3f-45f8-97f7-8892d4d05cf5",
+      "id": "154db338-38eb-4478-aebf-069ca30ac34a",
       "name": "Reject invalid like",
       "notes": "Returns HTTP 400 with the validation errors."
     },
@@ -131,9 +131,9 @@
       "typeVersion": 2.4,
       "position": [
         1088,
-        -96
+        288
       ],
-      "id": "791fab0e-84e7-4b36-ae5e-3578df3c520f",
+      "id": "0faf15fd-186b-428d-811d-63f39fb6f72d",
       "name": "Is like rate ok?",
       "notes": "Passes requests within the limit and blocks the rest with 429."
     },
@@ -142,16 +142,16 @@
         "respondWith": "json",
         "responseBody": "={{ JSON.stringify({ error: 'rate_limit', reason: $json.reason }) }}",
         "options": {
-          "responseCode": 429
+          "responseCode": 200
         }
       },
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
         1296,
-        32
+        416
       ],
-      "id": "76041bc4-3656-4c23-925b-f4a1aa70b1b5",
+      "id": "1e004f25-e85b-428b-befa-863b483932a5",
       "name": "Reject like rate limited",
       "notes": "Returns HTTP 429 with the reason ip or total."
     },
@@ -170,13 +170,13 @@
       "typeVersion": 4.5,
       "position": [
         1312,
-        -192
+        192
       ],
-      "id": "9c5bdde9-1eef-46f0-8609-92358950be25",
+      "id": "25915ad3-34e7-4edd-84bc-5b4e88a666fa",
       "name": "Change likes",
       "credentials": {
         "supabaseApi": {
-          "id": "Q1irvftVe6VXzLSh",
+          "id": "0ocN99wtFggCSDpU",
           "name": "Supabase account"
         }
       },
@@ -188,16 +188,16 @@
         "respondWith": "json",
         "responseBody": "={{ JSON.stringify({ error: 'like_failed' }) }}",
         "options": {
-          "responseCode": 500
+          "responseCode": 200
         }
       },
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
         1552,
-        -64
+        320
       ],
-      "id": "c6694c17-28ca-4dea-90ae-7943eb09a271",
+      "id": "d6c467a3-2aa6-4550-a589-85b3a1233856",
       "name": "Reject like failed",
       "notes": "Returns HTTP 500 when the database call fails."
     },
@@ -230,9 +230,9 @@
       "typeVersion": 2.4,
       "position": [
         1536,
-        -288
+        96
       ],
-      "id": "adbd3610-3828-4cd3-bbae-a333a975db29",
+      "id": "44e62751-0065-4011-b780-e71827ce29f9",
       "name": "Recipe found?",
       "notes": "Checks whether the recipe id exists."
     },
@@ -241,16 +241,16 @@
         "respondWith": "json",
         "responseBody": "={{ JSON.stringify({ error: 'not_found' }) }}",
         "options": {
-          "responseCode": 404
+          "responseCode": 200
         }
       },
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
         1760,
-        -192
+        192
       ],
-      "id": "3a59a427-053a-4ae6-a2ad-88a51732b679",
+      "id": "e1ba2e22-6920-4fba-8018-fc46970e794e",
       "name": "Reject unknown recipe",
       "notes": "Returns HTTP 404 for an unknown recipe id."
     },
@@ -264,9 +264,9 @@
       "typeVersion": 1.5,
       "position": [
         1760,
-        -384
+        0
       ],
-      "id": "1337fc20-da16-4551-b5bf-20704be0c45d",
+      "id": "a9cd932d-10e2-4385-a5ba-71eacf66fb6d",
       "name": "Return likes",
       "notes": "Sends the new like count to Angular."
     },
@@ -285,13 +285,13 @@
       "typeVersion": 4.5,
       "position": [
         864,
-        -96
+        288
       ],
-      "id": "b751fb03-3fd4-4b2a-a6c6-84a01d46b3fa",
+      "id": "a832f30f-cb6a-4229-bf13-58338cb287de",
       "name": "Check like rate limit",
       "credentials": {
         "supabaseApi": {
-          "id": "Q1irvftVe6VXzLSh",
+          "id": "0ocN99wtFggCSDpU",
           "name": "Supabase account"
         }
       },
@@ -422,17 +422,15 @@
     "executionOrder": "v1",
     "binaryMode": "separate",
     "timeSavedMode": "fixed",
-    "errorWorkflow": "zfgEhjlV0Y1YKHuT",
+    "errorWorkflow": "D5KJKHyVhe0JhYlc",
     "callerPolicy": "workflowsFromSameOwner",
-    "executionTimeout": -1,
-    "availableInMCP": false,
-    "redactCallerExecutions": true
+    "availableInMCP": false
   },
-  "versionId": "82e9f4a4-7047-47c4-bd4c-4eea693b6718",
+  "versionId": "a3441f55-2212-47e3-b713-e88c68b219f4",
   "meta": {
-    "instanceId": "32a728ff74b1ad7d0269d65cce568827b1140956b4ee1ee71d38adddf86c34db"
+    "instanceId": "45ef6ef4c2c85d831064ff22c4df912cfe371ed8e782e03fa9ca57bc94cf7e0c"
   },
   "nodeGroups": [],
-  "id": "XrUPixexPmBa7JQH",
+  "id": "LHU3qaPxIyejShlq",
   "tags": []
 }

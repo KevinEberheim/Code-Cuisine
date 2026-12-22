@@ -14,7 +14,7 @@
         <p class="meta"><app-icon name="clock" [size]="20" />Cooking time: {{ r.cooking_time_min }}min</p>
         <h1>{{ r.title }}</h1>
         <p class="meta">
-          <span class="persons">Cooking person: {{ r.portions }}</span>
+          <span class="persons">Number of servings: {{ r.portions }}</span>
           @for (chef of chefs(); track chef) {
           <app-chef-badge [chef]="chef" />
           }
